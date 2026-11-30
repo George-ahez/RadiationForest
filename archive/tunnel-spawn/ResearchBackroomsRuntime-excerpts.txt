@@ -1,0 +1,250 @@
+-- ResearchBackroomsRuntime lines 668–722
+	InTruck = isInsideCabin,
+	TruckFloor = function()
+		local truck = world:FindFirstChild("SafeCabin")
+		return truck and truck:FindFirstChild("Floor")
+	end,
+	Radius = function() return activeLevel == 5 and Config.EndlessWorldRadius or (Config.Levels[activeLevel] and Config.Levels[activeLevel].Radius or 210) end,
+	Notify = push,
+ MinimumY=function()return (activeLevel==16 or activeLevel==17) and -45 or world:GetAttribute("ResearchBasement") and -110 or (activeLevel==12 or activeLevel==13 or activeLevel==14 or activeLevel==15) and -36 or 3 end,
+	OnPartyDefeated = function()
+		if not playerRescue:AllDown() or extractionTransitionInProgress or lobbyReturnInProgress then return false end
+		local members = partyMembers(activeParty)
+		if members[1] then return returnToLobby(members[1], nil, activeParty) end
+		return false
+	end,
+})
+
+OverallInventory.SetRelicLobbyCheck(function(player)
+ return activeLevel <= 0 or getPartyId(player) ~= activeParty
+end)
+spawnSafety = require(ServerScriptService:WaitForChild("PlayerSpawn")).new({
+ Remotes=remotes,
+ EntryCrewCard=function(player)
+  local lines = {}
+  local crewID = OverallInventory.CrewID(player)
+  local level = require(ReplicatedStorage.Shared.CrewProgression).Level(OverallInventory.UndergroundProgress(player).CrewXP)
+  local pet = OverallInventory.EquippedPet(player)
+  if pet and pet.speciesId then
+   table.insert(lines, "PET   "..pet.speciesId:gsub("(%l)(%u)", "%1 %2"))
+  end
+  local catalog = require(ReplicatedStorage.Shared.UndergroundCatalog)
+  local favorite
+  for kind in pairs(OverallInventory.UndergroundProgress(player).Finds) do
+   local item = catalog.Finds[kind]
+   if item and (not favorite or item.Value > favorite.Value) then favorite = item end
+  end
+  if favorite then table.insert(lines, favorite.Name) end
+  return {Banner=crewID.Banner, Title=crewID.Title, Level=level, Details=lines, Keychain=OverallInventory.GetEquippedKeychain(player)}
+ end,
+ EntryAssets=function()
+  -- Gate arrival on the character and truck only. Optional enemies, objective pickups,
+  -- and collection previews load normally after arrival and cannot strand the whole party.
+  local roots={ServerStorage.HazmatCharacterTemplate,ServerStorage.HazmatSuitTemplate}
+  local cabin=world:FindFirstChild("SafeCabin")
+  if cabin then table.insert(roots,cabin) end
+  return roots
+ end,
+ RetryEntry=function(p)
+  task.spawn(function()
+   local changed=expeditionAvatar:NeedsChange(p)or not p.Character or not p.Character:FindFirstChild("HumanoidRootPart")
+   local ok,c=pcall(function()return changed and expeditionAvatar:Load(p)or p.Character end)
+   if ok and c then spawnSafety:Request(p,c,not changed)end
+  end)
+ end,
+ ReturnEntry=function(p,id)
+  local ok,message=returnToLobby(p,nil,nil,id)
+
+-- ResearchBackroomsRuntime lines 2412–2450
+local function buildCabin()
+	local truck = require(ServerScriptService:WaitForChild("ExpeditionTruck")).Build(world, Config, {
+		Excavator = activeLevel == 12 or activeLevel == 16 or activeLevel == 17,
+		Origin = activeLevel == 17 and require(ServerScriptService.RootfallBeta).CabinOrigin
+			or activeLevel == 16 and require(ServerScriptService.BurrowRunBeta).CabinOrigin
+			or activeLevel == 12 and require(ServerScriptService.BuriedSupermarketLayout).CabinOrigin or nil,
+		CanUse = function(player, button, distance)
+			if activeLevel <= 0 or player.Parent ~= Players or getPartyId(player) ~= activeParty
+				or extractionTransitionInProgress or lobbyReturnInProgress or not button:IsDescendantOf(world) then return false end
+			local character = player.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			local human = character and character:FindFirstChildOfClass("Humanoid")
+			return root ~= nil and human ~= nil and human.Health > 0 and (root.Position - button.Position).Magnitude <= distance
+		end,
+		Notify = push,
+		OnExtract = function(player, button)
+			if isInsideCabin(player) then extractFromCabin(player, button) end
+		end,
+		OnEvacuate = function(player, button)
+			if not isInsideCabin(player) then
+				push(player,"Step inside the truck to use emergency evac.")
+				return
+			end
+			button:SetAttribute("EvacStatus","CHECKING PARTY...")
+			local returned, reason, blocked = returnToLobby(player)
+			if not returned and button.Parent then
+				button:SetAttribute("EvacStatus",blocked == "boarding" and "WAITING FOR PARTY\nEVERYONE INSIDE" or reason and string.find(reason,"Studio",1,true)
+					and "STUDIO SAVING DISABLED\nENABLE STUDIO API ACCESS" or "EGG SAVE FAILED\nEGGS KEPT • PRESS E TO RETRY")
+			end
+		end,
+		OnPurchase = purchaseGlowStick,
+		OnPurchaseFlare=function(player,button)eggInput.FlareGuns:Purchase(player,button)end,
+  OnPurchaseBat=function(p,b)eggInput.Mimic:Purchase(p,b)end,
+	})
+	Config.ExpeditionSpawn = truck.SpawnPosition
+	local lastDepositAt = {}
+	local function deposit(player)
+		if extractionTransitionInProgress or lobbyReturnInProgress or activeLevel <= 0
+			or player.Parent ~= Players or getPartyId(player) ~= activeParty or not isInsideCabin(player) then return end
+
+-- ResearchBackroomsRuntime lines 4286–4355
+		return false, "This Underground destination is still locked."
+	end
+ if room.MapVariant and room.MapVariant~="Classic" and (room.Level~=1 or not Config.Level1Layouts[room.MapVariant])then return false,"Invalid map layout."end
+ if (room.Kind=="Fixers")~=(room.MapVariant=="FixersSurvival")then return false,"Choose The Fixers at the helicopter."end
+ if room.Kind=="Fixers"and room.FixersMap~=nil and room.FixersMap~="Classic"and room.FixersMap~="Beta1" and room.FixersMap~="ServiceDistrict" then return false,"Choose a Fixers map." end
+	for _, member in ipairs(members) do
+		if member.Parent ~= Players or not playerData[member] or OverallInventory.IsBusy(member) then
+			return false, "Wait for everyone to be ready before starting."
+		end
+	end
+	for _, member in ipairs(members) do
+		member:SetAttribute("SpawnTransitionUntil", workspace:GetServerTimeNow()+45)
+		member:SetAttribute("BoundaryReturnDeadline", nil)
+	end
+	local runPartyId = "run:" .. HttpService:GenerateGUID(false)
+	activeParty, activeLevel, activeMode = runPartyId, room.Level, room.Mode
+ eggInput.MapVariant=require(ReplicatedStorage.Shared.ExpeditionRoute).Variant(room.Level,room.MapVariant)
+ eggInput.FixersMap=room.Kind=="Fixers"and(room.FixersMap or"Classic")or nil
+	activeRoomIndex, activeRoomToken = room.Index, room.Id
+	activeSeed = Random.new():NextInteger(1, 2147483646)
+ extractionTransitionInProgress=true
+ local title=room.Level==1 and Config.Level1Layouts[room.MapVariant or "Classic"]and Config.Level1Layouts[room.MapVariant or "Classic"].Name or Config.Levels[room.Level].Name
+ spawnSafety:BeginDeparture(members,title,Config.GameModes[room.Mode].Name,room.Kind~="Expedition" and room.Kind or nil)
+	for _, member in ipairs(members) do
+		member:SetAttribute("PartyId", runPartyId)
+		playerData[member].levelBanked = 0
+  playerData[member].glowSticks = 0
+  syncGlowStickTools(member)
+		playerData[member].berriesCarried, playerData[member].berriesSecured, playerData[member].berriesCollected = 0, 0, 0
+  eggInput.SCPFruits:Reset(member)
+		playerData[member].lootBoxes,playerData[member].securedLootBoxes={},{}
+		eggInput.Boxes:SyncTools(member)
+		push(member, ("Party %d: %s • %s. %s"):format(room.Index, Config.Levels[room.Level].Name, Config.GameModes[room.Mode].Name,
+			underground and "Preparing the descent..." or "Preparing the forest..."))
+	end
+	for _,member in ipairs(members)do eggInput.FlareGuns:Reset(member);eggInput.Mimic:Reset(member);eggInput.EnergyShots:Reset(member);eggInput.Lemonade:Reset(member)end
+	for _,member in ipairs(members)do eggInput.Carrier:Reset(member,false)end
+ fuelSystem:StartRun(members)
+	local ok, err = pcall(buildLevel, room.Level, activeSeed)
+	if not ok or activeParty ~= runPartyId then
+  spawnSafety:EndDeparture(false);extractionTransitionInProgress=false
+		if activeParty == runPartyId or activeLevel == 0 then
+			for _,member in ipairs(members)do eggInput.FlareGuns:Reset(member);eggInput.Mimic:Reset(member);eggInput.EnergyShots:Reset(member);eggInput.Lemonade:Reset(member)end
+			fuelSystem:EndRun(members)
+			spawnSafety:EndDeparture(false)
+ activeLevel, activeSeed, activeParty = 0, nil, nil
+			activeMode, activeRoomIndex, activeRoomToken = "SCP", nil, nil
+			clearWorld(); restoreGlobalFog()
+		end
+		for _, member in ipairs(members) do
+			if member.Parent == Players then
+				member:SetAttribute("PartyId", "solo:" .. member.UserId)
+				movePlayerIntoRun(member, Config.LobbySpawn)
+				push(member, "Expedition could not start. Your party can try again.")
+			end
+		end
+		if not ok then warn("[ExpeditionParties] Level build failed: " .. tostring(err)) end
+		return false, "Expedition could not start. Try again."
+	end
+	spawnSafety:PrepareDeparture()
+ if activeParty~=runPartyId then return false,"Departure cancelled."end
+	for _, member in ipairs(members) do
+		if member.Parent == Players then
+			movePlayerIntoRun(member, Config.ExpeditionSpawn)
+			push(member, ("Starting %s • %s"):format(world:GetAttribute("MapName") or Config.Levels[room.Level].Name, Config.GameModes[room.Mode].Name))
+		end
+	end
+	spawnSafety:AwaitDeparture()
+ if activeParty==runPartyId then extractionTransitionInProgress=false end
+ return activeParty==runPartyId
+
+-- ResearchBackroomsRuntime lines 4657–4735
+		stamina = Config.MaxStamina,
+		sprinting = false,
+		sprintRequested = false,
+		crouching = false,
+		lastSprintStoppedAt = os.clock(),
+	}
+	p:SetAttribute("PartyId", p:GetAttribute("PartyId") or ("solo:"..p.UserId))
+	local hubSpawn = hub:FindFirstChild("HubSpawn")
+	if hubSpawn and hubSpawn:IsA("SpawnLocation") then
+		p.RespawnLocation = hubSpawn
+	end
+	local function moveCharacterToSafeSpawn(character)
+		spawnSafety:Request(p, character)
+	end
+
+	local lastCharacter
+	local function onCharacterAdded(character)
+		if p.Character ~= character or lastCharacter == character then return end
+		lastCharacter = character
+		local characterGeneration = (p:GetAttribute("CharacterGeneration") or 0) + 1
+		p:SetAttribute("CharacterGeneration", characterGeneration)
+		task.defer(ensurePlayerFlashlight, p)
+		task.defer(syncLootTokenTools, p)
+		task.defer(syncCarriedEggTool, p)
+		task.delay(1, function()
+			if p.Parent and p.Character == character then
+				syncGlowStickTools(p)
+				fuelSystem:SyncTools(p)
+				eggInput.Boxes:SyncTools(p)
+				eggInput.FlareGuns:SyncTools(p);eggInput.Mimic:SyncTools(p)
+    eggInput.SCPFruits:SyncTools(p)
+    eggInput.EnergyShots:SyncTools(p);eggInput.Lemonade:SyncTools(p);eggInput.HouseholdItems:SyncTools(p)
+				push(p)
+				fuelSystem:Broadcast()
+			end
+		end)
+		local data = playerData[p]
+		if data then
+			data.stamina = getPlayerStaminaSettings(p)
+			data.sprintRequested = false
+			data.sprinting = false
+			data.crouching = false
+			data.lastSprintStoppedAt = os.clock()
+		end
+		p:SetAttribute("IsCrouching", false)
+		character:SetAttribute("IsCrouching", false)
+		setModelCollisionGroup(character, PLAYER_COLLISION_GROUP)
+		local humanoid = character:WaitForChild("Humanoid", 5)
+		if humanoid then
+			humanoid.WalkSpeed = Config.BaseWalkSpeed
+			playerRescue:AttachCharacter(p, character, humanoid)
+			humanoid.Died:Connect(function()
+				if p.Character ~= character then return end
+				if playerRescue:HandleDeath(p, character) then return end
+    eggInput.SCPFruits:LoseCarried(p)
+				eggInput.FlareGuns:Reset(p);eggInput.Mimic:Reset(p)
+				fuelSystem:DropAll(p)
+				local runData = playerData[p]
+				if runData then runData.lootBoxes={};eggInput.Boxes:SyncTools(p) end
+				if runData and runData.hasEgg then
+					runData.hasEgg = false
+					runData.carriedEgg = nil
+					push(p, "Your carried egg was lost. Eggs already secured at the truck are kept for this run.")
+				end
+				task.delay(Players.RespawnTime, function()
+					if p.Parent and p:GetAttribute("CharacterGeneration") == characterGeneration then
+						expeditionAvatar:Load(p)
+					end
+				end)
+			end)
+		end
+		moveCharacterToSafeSpawn(character)
+	end
+	p.CharacterAdded:Connect(onCharacterAdded)
+	p:GetAttributeChangedSignal("PartyId"):Connect(function() task.defer(ensurePlayerFlashlight,p) end)
+	task.defer(ensurePlayerFlashlight, p)
+	if p.Character then
+		task.spawn(onCharacterAdded, p.Character)
+	else
