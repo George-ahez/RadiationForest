@@ -1,0 +1,21 @@
+---
+name: radiation-forest-map-planner
+description: Preview and compare Radiation Forest underground map layouts, seeds, scene swaps, or obstacle placements from above. Use for planning player choices, Digger traversal, excavation shortcuts, and burrow access.
+---
+
+# Plan a Radiation Forest map
+
+Read the repo's `AGENTS.md` and [underground map guide](../../../docs/underground-map-guide.md). Use the guide's Switchback Excavation Maze (level 22) layout, measurements, and scene catalog as the reference. Planning and comparisons are read-only in Studio. Run builds or change the place only when the user explicitly asks for implementation.
+
+## Prepare the preview
+
+1. Reuse the target layout's existing plan. For Switchback, its base is `SwitchbackServiceTunnels.Plan(seed)`, with the outer routes in `SwitchbackExcavationMaze` and the finale in `SwitchbackRootfallBurrows`. When Studio is connected, inspect the matching place's modules in `ServerScriptService`. Read source and use a planner function only if it is read-only. When only the guide or a copy is available, label the preview schematic and mark unknown placements. Use the user's seed or choose and label a representative seed from the guide.
+2. Start the result with a top-down preview. Mark the excavator, main lanes, rejoins, scene footprints, mineable seams, hazards, and the one-way burrow exit. Distinguish the player, standing Digger, and crawling Digger routes. Use an existing preview if available. Otherwise draw a simple plan, with interactive layer or seam toggles when they help the comparison. Use shared bounds and orientation between views. Label the layout, seed, and source revision if known.
+3. Compare one meaningful change at a time. For a layout edit, show the original and proposal on the same seed. For a seed comparison, keep the layout revision, theme, and gate assumptions fixed. Show the relevant seam sealed and opened, and keep choices unrelated to the change fixed where possible.
+
+## Check the decision
+
+- Follow connections from the excavator to the required rooms and back. Check that optional plugs can stay sealed, loop rejoins offer a choice, and hazards have a viable approach or bypass. Keep the early approach safe with a real choice and some straight stretches. Use denser loops and breathing rooms in the middle, with optional excavation on the early and middle outskirts.
+- Preserve front-only burrow access and the high, one-way return exit unless the user asks to redesign them. Treat the drop as directional. Keep the back and sides of the excavator closed to excavation.
+- Mark edges as open, gated, one-way, blocked, or **needs Studio check**. Use evidence from the plan to show intended connections. Confirm real clearance, sightlines, Digger movement, and player jumps in Studio before calling those edges verified. Opened excavation routes should fit the crawling Digger. Show emergence points only where the layout provides them or label them as part of the proposal.
+- After the preview, summarize **what choice it adds**, **what route changes**, and **what to test in Studio**. Prefer the smallest useful comparison and reference catalog pieces by name.
