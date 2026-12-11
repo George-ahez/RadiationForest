@@ -20,12 +20,12 @@ GitHub contains the design guides, the browser seed planner, and selected backup
 
 Use the [map creation guide](map-creation-guide.md) for a new route, seed or scene placement. Use the [visual style and prompt guide](visual-style-guide.md) for art direction, prop creation and cave treatments. The [Studio draft handoff](studio-draft-1171.md) lists the latest work recorded here and where to find it.
 
-For seeded map planning, start with the [RF7 seed planner guide](seed-planner.md) and open the local [Pump Works HTML preview](previews/radiation-forest-seed-planner.html). Use `RF7-4-1-Scout` as the baseline for the Horror and Obstacle preview. Casual and Horror are the proposed direction for future play modes. A browser preview can be reviewed without opening Studio.
+For seeded map planning, start with the [RF7 seed planner guide](seed-planner.md) and open the local [Pump Works HTML preview](previews/radiation-forest-seed-planner.html). Use `RF7-4-1-Scout` for the same-seed Casual and Horror preview and `RF7-4-2-Scout` to replay another layout. The guide records the proposed six-tier direction and which rules are still open. A browser preview can be reviewed without opening Studio.
 
 ```text
 I'm collaborating on Radiation Forest. Read AGENTS.md and docs/seed-planner.md.
 Use docs/previews/radiation-forest-seed-planner.html as the current RF7 builder.
-Reproduce RF7-4-1-Scout and compare Horror and Obstacle on the same map.
+Reproduce RF7-4-1-Scout and compare the Casual and Horror tabs on the same map.
 Keep this pass preview-only. Flag routes, jumps, and Digger behavior for Studio testing.
 ```
 

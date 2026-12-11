@@ -1,6 +1,6 @@
 # Radiation Forest seed planner
 
-Open [the Abandoned Pump Works planner](previews/radiation-forest-seed-planner.html) by downloading the HTML or opening the local file from a clone. The RF7 preview runs in a browser with JavaScript enabled. It draws the cave layout, buried facility remnants, optional excavation, and animal rescue cages. The Horror and Obstacle tabs compare the same layout on RF7-4-1-Scout.
+Open [the Abandoned Pump Works planner](previews/radiation-forest-seed-planner.html) by downloading the HTML or opening the local file from a clone. The RF7 preview runs in a browser with JavaScript enabled. It draws the cave layout, buried facility remnants, optional excavation, and animal rescue cages. Switch between **Casual** and **Horror** on the same replay.
 
 ## Reproduce the Scout baseline
 
@@ -26,17 +26,19 @@ Cave rock, natural connections, and the burrows define the map. Pump Works survi
 
 Fuel cells do not recharge the truck. The run objective stays the relic return. Optional trinkets remain, and animal finds are live animals in rescue cages. Both modes show the same cage behind the southern side dig. On RF7-4-1-Scout that is G5. Species, rescue interaction, and extraction rules are separate Studio decisions.
 
-## Horror and Obstacle comparison
+## Casual and Horror comparison
 
-Use `RF7-4-1-Scout` for the first same-seed comparison. Keep the truck at A3, the three middle lanes and their rejoins, the I3 burrow approach, and the J2 relic and return ledge. Use a short obstacle on one route and keep a walkable option open. Place the first optional side dig at **G5**, one of the baseline's existing dig sites.
+The documented design direction is **Casual intensity 1–3** and **Horror intensity 4–6**. Both modes keep the Digger and the relic return. Higher Digger pressure and terrain risk are Horror design goals. Specific tier settings are still open, including patrol behavior, terrain changes, unlocks, lighting, and rewards. The RF7 generator continues to use Scout, Standard, Veteran, and Expert for the cave layout.
 
-| Mode | Proposed crossing and return |
+| Preview | What the builder shows |
 | --- | --- |
-| Horror | Cross the exposed D3 catwalk during a gap in the Digger’s patrol, take the covered lower bypass, or clear the D3–D4 crawl link. |
-| Obstacle (Exploration) | Cross the spillway on low platforms or use the walkable service-yard loop. Open the gate from the far side to shorten the return. The same Digger uses the service routes. |
+| Casual | The shared RF7 layout with its open routes, optional side digs, rescue cage, and generated hazards. |
+| Horror | The same layout. On the default **RF7-4-1-Scout** replay, the existing proposal adds a visual overlay for the exposed D3 catwalk, a standing Digger patrol, the lower covered bypass, and the D3–D4 crawl link after mining. |
 
-The design target is a way to find every animal species through Scout over time. Both variants keep the same Digger and use bright lighting for route testing.
+### Generate another Scout replay
 
-In Studio, verify the round trip with the optional digs sealed, the walkable detour on mobile, recovery from a missed jump, and the full multi-section route to the rescue cage. Test the Horror route at player height for cover and Digger clearance. Record the replay code and what was actually tested in the handoff.
+Keep **Base seed** at `4` and click **Next seed** once from run `1`. The resulting **RF7-4-2-Scout** has two straight branches and a south entrance dig at B4. You can also append `?seed=4&run=2` to the local builder URL to start on that replay. Switching tabs keeps the truck, routes and rejoins, optional digs, relic, and return ledge in place. Mode-specific Digger routing on this replay awaits design.
+
+For a Studio pass, verify the round trip with all optional digs sealed, the route and rejoin widths, the high one-way return, and the multi-section route to the animal cage. On the D3 Horror study, check catwalk sightlines, standing Digger clearance, and the mined link with the crawling Digger.
 
 For live underground builds and the Switchback reference, see the [underground map guide](underground-map-guide.md) and [collaborator handoff](collaborator-handoff.md).

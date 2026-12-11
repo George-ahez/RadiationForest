@@ -195,10 +195,10 @@
         </div>
         <p id="tier-reason"></p>
         <div class="mode-tabs" role="tablist" aria-label="Abandoned Pump Works mode comparison">
-          <button type="button" id="horror-tab" role="tab" aria-controls="mode-panel" aria-selected="true">Horror</button>
-          <button type="button" id="obstacle-tab" role="tab" aria-controls="mode-panel" aria-selected="false" tabindex="-1">Obstacle</button>
+          <button type="button" id="casual-tab" role="tab" aria-controls="mode-panel" aria-selected="true">Casual</button>
+          <button type="button" id="horror-tab" role="tab" aria-controls="mode-panel" aria-selected="false" tabindex="-1">Horror</button>
         </div>
-        <div id="mode-panel" role="tabpanel" aria-labelledby="horror-tab">
+        <div id="mode-panel" role="tabpanel" aria-labelledby="casual-tab">
           <p class="mode-description" id="mode-description"></p>
         </div>
         <label class="check-label" for="show-secrets"><input id="show-secrets" type="checkbox" checked>Show secret dig sites</label>
@@ -215,10 +215,8 @@
         <li><span class="swatch rock" style="background:#efb783"></span>Section of rock to mine</li>
         <li><span class="swatch dashed" style="--swatch:#f2e297"></span>One-way return</li>
         <li id="hazard-key"><span class="swatch threat"></span>Hazard marker</li>
-        <li id="patrol-key" hidden><span class="swatch dashed" style="--swatch:#ffa38e"></span>Digger patrol</li>
-        <li id="crawl-key" hidden><span class="swatch dashed" style="--swatch:#ffa38e"></span>Digger crawl after mining</li>
-        <li id="platform-key" hidden><span class="swatch rock" style="background:#9acdd7"></span>Jump platform</li>
-        <li id="gate-key" hidden><span class="swatch dashed" style="--swatch:#9acdd7"></span>Return gate shortcut</li>
+        <li id="patrol-key" hidden><span class="swatch dashed" style="--swatch:#ffa38e"></span>Proposed standing patrol</li>
+        <li id="crawl-key" hidden><span class="swatch dashed" style="--swatch:#ffa38e"></span>Proposed crawl after mining</li>
         <li><span class="swatch rock" style="background:#6c5941"></span>Buried facility remnant</li>
         <li><span class="swatch rock" style="background:#514b34"></span>Animal rescue cage</li>
       </ul>
@@ -237,7 +235,7 @@
       <ul class="result-list" id="dig-sites"></ul>
     </section>
     <section class="panel" aria-labelledby="rule-title">
-      <h2 id="rule-title">Difficulty rules</h2>
+      <h2 id="rule-title">RF7 layout difficulty</h2>
       <dl>
         <dt>Map experience</dt><dd>Scout before the first relic extraction. Standard unlocks at one and Veteran at three. Expert is optional at six. Use the lowest extraction count in the crew.</dd>
         <dt>Recent results</dt><dd>Start at Scout. Raise one automatic tier after three relic extractions in a row. Lower one after two failed extractions in a row. Use each streak once.</dd>
@@ -572,34 +570,19 @@
   const form = document.getElementById('controls');
   const field = id => document.getElementById(id);
   let displayedPlan;
-  let activeMode = 'horror';
-  const modeIds = ['horror', 'obstacle'];
-  const comparisons = {
-    'RF7-4-1-Scout': {
-      horror: {
-        description: 'Take the exposed D3 catwalk between patrol passes, or use the covered lower bypass. Opening the D3–D4 seam also gives the crawling Digger a route.',
-        check: 'Studio check · Verify cover and sightlines, standing clearance on the catwalk, and crawling clearance through the mined D3–D4 link.',
-        details: [
-          'D3 · Exposed catwalk with a proposed standing Digger patrol.',
-          'C4–E4 · Covered walkable bypass. Both routes rejoin at I3.',
-        ],
-      },
-      obstacle: {
-        description: 'Exploration. Cross D3 on short platforms or walk the service-yard loop. Open the gate from the far landing for a shorter trip back.',
-        check: 'Studio check · Test Scout jump gaps, a missed jump and recovery, the walkable mobile detour, and the gate opening from the far side.',
-        details: [
-          'D3 · Optional spillway platforms. The lower loop stays walkable without jumping.',
-          'C4–E4 · Service-yard detour. The gate opens from the east landing for the return.',
-        ],
-      },
-    },
+  let activeMode = 'casual';
+  const modeDescriptions = {
+    casual: 'Casual · Proposed intensity levels 1–3. Follow the open routes to the relic, with optional digging and rescue.',
+    horror: 'Horror · Proposed intensity levels 4–6. Higher Digger pressure and terrain risk are the design goals.',
   };
+  const modeIds = Object.keys(modeDescriptions);
+  const horrorStudyReplay = 'RF7-4-1-Scout';
   const colors = {
     background: '#18231d', grid: '#48574a', text: '#eff3e8', muted: '#a9b7a7',
     border: '#101914', floor: '#93ab98', clear: '#b8ec9b', seam: '#efb783',
     escape: '#f2e297', danger: '#f2c587', dangerBg: '#453425',
     excavation: '#352a21', bay: '#56412c', bayEdge: '#c59c6c', secret: '#d6b7f0',
-    patrol: '#ffa38e', platform: '#9acdd7', spillway: '#233b40'
+    patrol: '#ffa38e'
   };
 
   function line(points, color, width, dash = []) {
@@ -689,7 +672,7 @@
     }
   }
 
-  function drawMap(plan, showSecrets, comparison) {
+  function drawMap(plan, showSecrets, showHorrorStudy) {
     context.setTransform(canvas.width / world.width, 0, 0, canvas.height / world.height, 0, 0);
     drawGrid();
     drawFacilityRemnants(plan.facilityRemnants);
@@ -751,7 +734,7 @@
       textAt(bay.name + ' dig bay', bay.center.x, bay.center.y + labelOffset, { size: 15, outline: true });
     }
     textAt('Crosscut', plan.crosscut.x + 11, plan.crosscut.y + 5, { align: 'left', size: 13, outline: true });
-    textAt('Burrow throat', plan.throat.x, plan.throat.y + 31, { size: 15, outline: true });
+    textAt('Rejoin / burrow entrance', plan.throat.x, plan.throat.y + 31, { size: 15, outline: true });
     textAt('Relic', plan.relic.x, plan.relic.y + (plan.relic === plan.ledgeAccess ? -24 : 30),
       { size: 17, bold: true, outline: true });
     textAt('Return ledge', plan.hub.x - 90, grid.y + 27, { color: colors.escape, size: 15, outline: true });
@@ -760,13 +743,13 @@
       textAt(lane.name, mapLabel.x - 12, mapLabel.y - 25,
         { color: index === plan.clearLane ? colors.clear : colors.muted, size: 16, bold: true, outline: true });
     });
-    if (comparison) drawModeRoutes(plan, showSecrets);
+    if (showHorrorStudy) drawHorrorStudy(plan, showSecrets);
     for (const remnant of plan.facilityRemnants) {
       textAt(remnant.name, remnant.center.x, remnant.center.y + remnant.side * 18,
         { size: 13, bold: true, outline: true });
     }
     drawRescueCage(plan.rescueCage.position);
-    (comparison ? [] : plan.hazards).forEach((hazard, index) => {
+    plan.hazards.forEach((hazard, index) => {
       circle(hazard.point, 14, colors.dangerBg, colors.danger);
       textAt(index + 1, hazard.point.x, hazard.point.y + 5, { color: colors.danger, size: 15, bold: true });
     });
@@ -793,44 +776,27 @@
     textAt('Caged animal', x + 15, y + 5, { size: 14, align: 'left', outline: true });
   }
 
-  // Mode layers share the generated replay and its original world coordinates.
-  function drawModeRoutes(plan, showSecrets) {
+  // This route study was drawn for the default Scout replay.
+  function drawHorrorStudy(plan, showSecrets) {
     const [westJunction, crossing, eastJunction] = plan.lanes[1].points;
     const west = (westJunction.x + crossing.x) / 2;
     const east = (crossing.x + eastJunction.x) / 2;
     const y = crossing.y;
-    const bypass = pointPath([plan.lanes[2].points[0], plan.lanes[2].points[1], plan.lanes[2].points[2]]);
+    const bypass = pointPath(plan.lanes[2].points.slice(0, 3));
     line(bypass, colors.clear, 8);
-    const name = activeMode === 'horror' ? 'Covered bypass' : 'Service-yard loop';
-    textAt(name, crossing.x, plan.lanes[2].points[1].y + 26, { size: 15, bold: true, outline: true });
+    textAt('Covered bypass', crossing.x, plan.lanes[2].points[1].y + 26, { size: 15, bold: true, outline: true });
+    line([[west, y], [east, y]], colors.seam, 12);
+    const patrol = [[west - 18, y - 6], [east + 18, y - 6]];
+    line(patrol, colors.patrol, 3, [7, 5]);
+    arrow(patrol, colors.patrol);
+    textAt('Exposed catwalk', crossing.x, y - 21, { size: 15, bold: true, outline: true });
 
-    if (activeMode === 'horror') {
-      line([[west, y], [east, y]], colors.seam, 12);
-      const patrol = [[west - 18, y - 6], [east + 18, y - 6]];
-      line(patrol, colors.patrol, 3, [7, 5]);
-      arrow(patrol, colors.patrol);
-      textAt('Exposed catwalk', crossing.x, y - 21, { size: 15, bold: true, outline: true });
-      if (showSecrets) {
-        const crawl = plan.digs.secrets.find(site => site.cells.join('/') === 'D3/D4');
-        line(crawl.path, colors.patrol, 3, [2, 8]);
-        textAt('Crawl after mining', crawl.center.x + 11, crawl.center.y + 15,
-          { size: 13, align: 'left', outline: true });
-      }
-    } else {
-      const gap = 83;
-      roomBox(crossing, gap, 33, colors.spillway, colors.platform);
-      for (const offset of [-28, -9, 10, 29]) {
-        roomBox({ x: crossing.x + offset, y }, 11, 17, colors.platform, colors.border);
-      }
-      const gateX = east + 11;
-      const returnPath = [[gateX, y], [gateX, y - 37], [west - 11, y - 37], [west - 11, y]];
-      line(returnPath, colors.platform, 3, [5, 5]);
-      arrow(returnPath, colors.platform);
-      roomBox({ x: gateX, y: y - 12 }, 9, 8, colors.spillway, colors.platform);
-      textAt('Far-side return gate', crossing.x, y - 47, { size: 14, bold: true, outline: true });
-      textAt('Platform hops', crossing.x, y + 31, { size: 15, bold: true, outline: true });
+    const crawl = showSecrets && plan.digs.secrets.find(site => site.cells.join('/') === 'D3/D4');
+    if (crawl) {
+      line(crawl.path, colors.patrol, 3, [2, 8]);
+      textAt('Crawl after mining', crawl.center.x + 11, crawl.center.y + 15,
+        { size: 13, align: 'left', outline: true });
     }
-
   }
 
   function drawDigTunnel(site, color, dash) {
@@ -868,23 +834,22 @@
     field('dig-sites').replaceChildren(...items);
     field('secret-key').hidden = !showSecrets;
     field('rock-key').hidden = displayedPlan.rockScreens.length === 0;
-    const comparison = comparisons[displayedPlan.replay]?.[activeMode];
-    field('mode-description').textContent = comparison?.description ??
-      'Generated RF7 layout. The two-mode proposal is available on RF7-4-1-Scout with the default layout settings.';
-    field('mode-check').textContent = comparison?.check ?? '';
-    field('hazard-key').hidden = Boolean(comparison);
-    field('patrol-key').hidden = !comparison || activeMode !== 'horror';
-    field('crawl-key').hidden = field('patrol-key').hidden || !showSecrets;
-    field('platform-key').hidden = !comparison || activeMode !== 'obstacle';
-    field('gate-key').hidden = field('platform-key').hidden;
-    const entries = comparison?.details ?? displayedPlan.hazards.map(hazard =>
-      hazard.cell + ' · ' + hazard.name + '. ' + hazard.detail);
+    const showHorrorStudy = activeMode === 'horror' && displayedPlan.replay === horrorStudyReplay;
+    field('mode-description').textContent = modeDescriptions[activeMode] + (showHorrorStudy
+      ? ' This seed shows the existing D3 catwalk, covered bypass, and Digger patrol proposal.'
+      : ' This tab shows the shared RF7 layout while mode rules are being designed.');
+    field('mode-check').textContent = showHorrorStudy
+      ? 'Studio check · Verify catwalk sightlines and standing clearance, the covered bypass, and crawling clearance through the mined D3–D4 link.'
+      : 'Studio check · Verify open routes and rejoins, dig-tunnel clearance, and the high one-way return. Digger routes await a mode pass on this view.';
+    field('patrol-key').hidden = !showHorrorStudy;
+    field('crawl-key').hidden = !showHorrorStudy || !showSecrets;
+    const entries = displayedPlan.hazards.map(hazard => hazard.cell + ' · ' + hazard.name + '. ' + hazard.detail);
     field('hazards').replaceChildren(...entries.map(label => {
       const item = document.createElement('li');
       item.textContent = label;
       return item;
     }));
-    drawMap(displayedPlan, showSecrets, comparison);
+    drawMap(displayedPlan, showSecrets, showHorrorStudy);
   }
 
   function refresh() {
@@ -967,6 +932,15 @@
     refresh();
   });
   field('show-secrets').addEventListener('change', showDigSites);
+
+  const replaySettings = new URLSearchParams(window.location.search);
+  for (const id of ['seed', 'run']) {
+    const input = field(id);
+    const value = replaySettings.get(id);
+    if (value && /^\d+$/.test(value) && Number(value) >= Number(input.min) && Number(value) <= Number(input.max)) {
+      input.value = value;
+    }
+  }
   refresh();
 </script>
 </body>
