@@ -18,12 +18,14 @@ GitHub contains the design guides, the browser seed planner, and selected backup
 
 ## 3. Start the chat with the current task
 
-For seeded map planning, start with the [RF7 seed planner guide](seed-planner.md) and open the local [Pump Works HTML preview](previews/radiation-forest-seed-planner.html). Use `RF7-4-1-Scout` as the baseline for the proposed Horror and Exploration comparison. A browser preview can be reviewed without opening Studio.
+Use the [map creation guide](map-creation-guide.md) for a new route, seed or scene placement. Use the [visual style and prompt guide](visual-style-guide.md) for art direction, prop creation and cave treatments. The [Studio draft handoff](studio-draft-1171.md) lists the latest work recorded here and where to find it.
+
+For seeded map planning, start with the [RF7 seed planner guide](seed-planner.md) and open the local [Pump Works HTML preview](previews/radiation-forest-seed-planner.html). Use `RF7-4-1-Scout` as the baseline for the Horror and Obstacle preview. Casual and Horror are the proposed direction for future play modes. A browser preview can be reviewed without opening Studio.
 
 ```text
 I'm collaborating on Radiation Forest. Read AGENTS.md and docs/seed-planner.md.
 Use docs/previews/radiation-forest-seed-planner.html as the current RF7 builder.
-Reproduce RF7-4-1-Scout and use it to compare Horror and Exploration on the same map.
+Reproduce RF7-4-1-Scout and compare Horror and Obstacle on the same map.
 Keep this pass preview-only. Flag routes, jumps, and Digger behavior for Studio testing.
 ```
 
@@ -48,4 +50,4 @@ For an in-flight task, add the last saved draft version, the exact thing another
 
 Use **Switchback Excavation Maze, level 22** as the design reference. Keep the excavator pocket protected, retain multiple routes with rejoin points, keep excavation on the early and middle outskirts, and preserve the three-room burrow finale with its high return exit. The map guide has reference dimensions, seed examples and the scene catalog.
 
-The most recent milestone recorded in this handoff was Studio draft **1148**. It included the charcoal cave floor, hanging fluorescent fixtures, damaged ivory tile inserts, and the existing loot chests and breakable coin crate. Check the current Studio version first, since later work may have moved it on.
+Studio draft **1148** introduced the charcoal cave floor, hanging fluorescent fixtures, damaged ivory tile inserts, loot chests, and breakable coin crate. The [draft 1171 handoff](studio-draft-1171.md) covers the Buried Supermarket Preview and lobby fast travel. Check the current Studio version before starting work.

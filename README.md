@@ -12,7 +12,7 @@ This catalog covers the maps and variants available in the selectors for the pub
 
 ## Seeded map planning
 
-The [RF7 Pump Works planner guide](docs/seed-planner.md) links to the browser preview, gives exact Scout replay settings, and describes the proposed Horror and Exploration comparison. New teammates can start with the [collaborator handoff](docs/collaborator-handoff.md).
+The [collaborator handoff](docs/collaborator-handoff.md) links to the shared Studio place and setup steps. Start new layouts with the [map creation guide](docs/map-creation-guide.md) and [RF7 Pump Works planner](docs/seed-planner.md). Use the [visual style and prompt guide](docs/visual-style-guide.md) to build new scenes and props. See the [Studio draft handoff](docs/studio-draft-1171.md) for the Buried Supermarket Preview and lobby fast travel.
 
 ## Expedition
 
