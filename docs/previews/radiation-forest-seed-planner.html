@@ -49,6 +49,15 @@
     .status { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 14px; flex-wrap: wrap; }
     .status h2 { color: var(--green); font-size: 1.26rem; }
     #replay { color: var(--gold); font: .85rem ui-monospace, monospace; }
+    .mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .mode-tabs button {
+      min-height: 44px; padding: 6px 16px; color: var(--text); background: #283328;
+      border: 1px solid #72846d; border-radius: 5px; font-weight: 700; cursor: pointer;
+    }
+    .mode-tabs button[aria-selected="true"] {
+      color: #192414; background: var(--green); border-color: var(--green);
+    }
+    .mode-description { min-height: 2.7em; }
     .map { overflow: auto; border-block: 1px solid var(--line); }
     canvas { display: block; width: 100%; min-width: 688px; height: auto; }
     .legend { display: flex; flex-wrap: wrap; gap: 7px 16px; margin: 0; padding: 11px 17px; list-style: none; color: var(--muted); font-size: .84rem; }
@@ -91,14 +100,14 @@
       <div class="settings-grid">
         <div>
           <label for="clears">Relic extractions on this map</label>
-          <input id="clears" type="number" min="0" max="999999" step="1" value="3" required>
+          <input id="clears" type="number" min="0" max="999999" step="1" value="0" required>
           <p class="field-hint">Use the lowest lifetime count in the crew. Keep this count through rebirth.</p>
         </div>
         <div>
           <label for="previous">Current automatic tier</label>
           <select id="previous">
-            <option value="0">Scout</option>
-            <option value="1" selected>Standard</option>
+            <option value="0" selected>Scout</option>
+            <option value="1">Standard</option>
             <option value="2">Veteran</option>
           </select>
         </div>
@@ -181,14 +190,21 @@
     <section class="panel" aria-labelledby="applied-tier">
       <div class="card-head" aria-live="polite">
         <div class="status">
-          <h2 id="applied-tier">Standard</h2>
+          <h2 id="applied-tier">Scout</h2>
           <code id="replay"></code>
         </div>
         <p id="tier-reason"></p>
+        <div class="mode-tabs" role="tablist" aria-label="Abandoned Pump Works mode comparison">
+          <button type="button" id="horror-tab" role="tab" aria-controls="mode-panel" aria-selected="true">Horror</button>
+          <button type="button" id="obstacle-tab" role="tab" aria-controls="mode-panel" aria-selected="false" tabindex="-1">Obstacle</button>
+        </div>
+        <div id="mode-panel" role="tabpanel" aria-labelledby="horror-tab">
+          <p class="mode-description" id="mode-description"></p>
+        </div>
         <label class="check-label" for="show-secrets"><input id="show-secrets" type="checkbox" checked>Show secret dig sites</label>
       </div>
       <div class="map" tabindex="0" aria-label="Abandoned Pump Works map. Scroll horizontally if needed.">
-        <canvas id="map" aria-label="Abandoned Pump Works truck approaches, dig sites, and burrows" aria-describedby="route-summary" width="2300" height="1000" role="img"></canvas>
+        <canvas id="map" aria-label="Abandoned Pump Works cave routes, buried facility remnants, excavation sites, and animal rescue cage" aria-describedby="mode-description route-summary run-rules mode-check" width="2300" height="1000" role="img"></canvas>
       </div>
       <ul class="legend" aria-label="Map legend">
         <li><span class="swatch" style="--swatch:#94ac98"></span>Hallway</li>
@@ -198,7 +214,13 @@
         <li id="rock-key"><span class="swatch rock"></span>Solid rock screen</li>
         <li><span class="swatch rock" style="background:#efb783"></span>Section of rock to mine</li>
         <li><span class="swatch dashed" style="--swatch:#f2e297"></span>One-way return</li>
-        <li><span class="swatch threat"></span>Hazard marker</li>
+        <li id="hazard-key"><span class="swatch threat"></span>Hazard marker</li>
+        <li id="patrol-key" hidden><span class="swatch dashed" style="--swatch:#ffa38e"></span>Digger patrol</li>
+        <li id="crawl-key" hidden><span class="swatch dashed" style="--swatch:#ffa38e"></span>Digger crawl after mining</li>
+        <li id="platform-key" hidden><span class="swatch rock" style="background:#9acdd7"></span>Jump platform</li>
+        <li id="gate-key" hidden><span class="swatch dashed" style="--swatch:#9acdd7"></span>Return gate shortcut</li>
+        <li><span class="swatch rock" style="background:#6c5941"></span>Buried facility remnant</li>
+        <li><span class="swatch rock" style="background:#514b34"></span>Animal rescue cage</li>
       </ul>
     </section>
   </div>
@@ -208,6 +230,8 @@
       <h2 id="seed-result">Routes and hazards</h2>
       <p class="detail-note" id="route-summary"></p>
       <p class="detail-note" id="asset-summary"></p>
+      <p class="detail-note" id="run-rules"></p>
+      <p class="detail-note" id="mode-check"></p>
       <ol class="result-list" id="hazards"></ol>
       <h3>Dig sites</h3>
       <ul class="result-list" id="dig-sites"></ul>
@@ -218,8 +242,8 @@
         <dt>Map experience</dt><dd>Scout before the first relic extraction. Standard unlocks at one and Veteran at three. Expert is optional at six. Use the lowest extraction count in the crew.</dd>
         <dt>Recent results</dt><dd>Start at Scout. Raise one automatic tier after three relic extractions in a row. Lower one after two failed extractions in a row. Use each streak once.</dd>
         <dt>Pressure</dt><dd>Scout adds rubble. Standard adds a dark stretch. Veteran adds a Digger crossing. Expert adds an optional crawl section.</dd>
-        <dt>Tunnel length</dt><dd>Scout digs have one rock section. Standard has one or two. Veteran can have two or three, and Expert three or four, with room for longer tunnels and more turns.</dd>
-        <dt>Fast progression</dt><dd>Aim for a first rebirth in under five hours, with frequent early pet and loot finds. Keep full collections, deeper maps, and high rebirth counts as longer goals.</dd>
+        <dt>Excavation</dt><dd>Scout digs take two separate cuts. Standard takes two or three, Veteran three or four, and Expert four or five. A cut represents a section to clear, with its own mining progress.</dd>
+        <dt>Fast progression</dt><dd>Aim for a first rebirth in under five hours, with early animal rescues and loot. Keep full collections, deeper maps, and high rebirth counts as longer goals.</dd>
         <dt>XP and play time</dt><dd>Use higher XP costs, 2× XP and bonus tokens for rebirth pacing. Use session length to offer shorter runs. Map difficulty follows extraction results.</dd>
       </dl>
     </section>
@@ -377,10 +401,12 @@
     return { x, y: lane.track[right - 1].y };
   }
 
+  function digSectionCount(tier, random) {
+    return [2, 2, 3, 4][tier] + (tier > 0 && random() < .65 ? 1 : 0);
+  }
+
   function planDigSites(lanes, room, seed, run, tier) {
     const spans = [34, 48, 65, 84];
-    const minimums = [1, 1, 2, 3];
-    const sectionsFor = random => minimums[tier] + (tier > 0 && random() < .65 ? 1 : 0);
     const sideRandom = randomGenerator(seed ^ 0x3de502f1, run);
     const sides = [0, 2].map((laneIndex, index) => {
       const row = index === 0 ? 0 : 4;
@@ -403,7 +429,7 @@
         name: index === 0 ? 'North side dig' : 'South side dig',
         cell: cellName(column, row),
         center,
-        sections: sectionsFor(sideRandom),
+        sections: digSectionCount(tier, sideRandom),
         path
       };
     });
@@ -425,11 +451,31 @@
         cells: [cellName(column, lanes[laneIndex].row),
           cellName(Math.floor((endX - grid.x) / grid.w), lanes[laneIndex + 1].row)],
         center: { x: (x + endX) / 2, y },
-        sections: sectionsFor(secretRandom),
+        sections: digSectionCount(tier, secretRandom),
         path
       };
     });
     return { sides, secrets };
+  }
+
+  function planFacilityRemnants(lanes, seed, run) {
+    const random = randomGenerator(seed ^ 0x51e3b10c, run);
+    const northFirst = random() < .5;
+    return [
+      { name: 'Split pump hall', center: lanes[1].points[2], side: -1 },
+      ...[
+        { lane: northFirst ? 0 : 2, column: 2, names: ['Pipe gallery', 'Valve alcove'] },
+        { lane: northFirst ? 2 : 0, column: 4, names: ['Control booth', 'Settling tanks'] },
+      ].map(slot => {
+        const point = lanes[slot.lane].points[slot.column];
+        const side = slot.lane === 0 ? -1 : 1;
+        return {
+          name: slot.names[Math.floor(random() * slot.names.length)],
+          center: { x: point.x - 32, y: point.y + side * 26 },
+          side,
+        };
+      }),
+    ];
   }
 
   function generatePlan(baseSeed, run, tier, mode = 'classic', baySetting = 'seed', middleMode = 'seed',
@@ -482,11 +528,21 @@
     const seams = frontBays.map(bay =>
       pointPath([bay.center, bay.side === 'north' ? northBend : southBend, lanes[1].points[0]])
     );
+    const entranceDigRandom = randomGenerator(baseSeed ^ 0x660ac711, run);
+    const entranceDigs = frontBays.map((bay, index) => ({
+      cell: bay.cell, path: seams[index], sections: digSectionCount(tier, entranceDigRandom),
+    }));
     const escape = pointPath([ledgeAccess, gridPoint(9, 0), gridPoint(8, 0), lanes[0].points[5]]);
     const room = assetChanges.includes('room')
       ? chooseSideRoom(lanes, randomGenerator(baseSeed ^ 0x71408d9b, run))
       : null;
     const digs = planDigSites(lanes, room, baseSeed, run, tier);
+    const rescueSite = digs.sides[1];
+    const rescueCage = {
+      cell: rescueSite.cell,
+      position: { x: rescueSite.center.x + 4, y: rescueSite.center.y + (tier >= 2 ? 28 : 9) },
+    };
+    const facilityRemnants = planFacilityRemnants(lanes, baseSeed, run);
     const available = lanes.flatMap((lane, index) => index === clearLane ? [] :
       [3, 5, 7].map(column => ({
         cell: cellName(column, lane.row), lane: lane.name, point: lane.points[column - 2]
@@ -507,7 +563,7 @@
       truck, truckPattern, throatProfile, throatWidth: burrowWidths[throatProfile],
       start, north, crosscut, south, throat, hub, relic, ledgeAccess, burrowRooms, burrowBranches,
       lanesIn: truck.branches, excavationLink, lanes, switches, approaches, throatPath, clearRoute, clearLane,
-      seams, escape, hazards
+      seams, entranceDigs, escape, hazards, rescueCage, facilityRemnants
     };
   }
 
@@ -516,11 +572,34 @@
   const form = document.getElementById('controls');
   const field = id => document.getElementById(id);
   let displayedPlan;
+  let activeMode = 'horror';
+  const modeIds = ['horror', 'obstacle'];
+  const comparisons = {
+    'RF7-4-1-Scout': {
+      horror: {
+        description: 'Take the exposed D3 catwalk between patrol passes, or use the covered lower bypass. Opening the D3–D4 seam also gives the crawling Digger a route.',
+        check: 'Studio check · Verify cover and sightlines, standing clearance on the catwalk, and crawling clearance through the mined D3–D4 link.',
+        details: [
+          'D3 · Exposed catwalk with a proposed standing Digger patrol.',
+          'C4–E4 · Covered walkable bypass. Both routes rejoin at I3.',
+        ],
+      },
+      obstacle: {
+        description: 'Exploration. Cross D3 on short platforms or walk the service-yard loop. Open the gate from the far landing for a shorter trip back.',
+        check: 'Studio check · Test Scout jump gaps, a missed jump and recovery, the walkable mobile detour, and the gate opening from the far side.',
+        details: [
+          'D3 · Optional spillway platforms. The lower loop stays walkable without jumping.',
+          'C4–E4 · Service-yard detour. The gate opens from the east landing for the return.',
+        ],
+      },
+    },
+  };
   const colors = {
     background: '#18231d', grid: '#48574a', text: '#eff3e8', muted: '#a9b7a7',
     border: '#101914', floor: '#93ab98', clear: '#b8ec9b', seam: '#efb783',
     escape: '#f2e297', danger: '#f2c587', dangerBg: '#453425',
-    excavation: '#352a21', bay: '#56412c', bayEdge: '#c59c6c', secret: '#d6b7f0'
+    excavation: '#352a21', bay: '#56412c', bayEdge: '#c59c6c', secret: '#d6b7f0',
+    patrol: '#ffa38e', platform: '#9acdd7', spillway: '#233b40'
   };
 
   function line(points, color, width, dash = []) {
@@ -610,9 +689,10 @@
     }
   }
 
-  function drawMap(plan, showSecrets) {
+  function drawMap(plan, showSecrets, comparison) {
     context.setTransform(canvas.width / world.width, 0, 0, canvas.height / world.height, 0, 0);
     drawGrid();
+    drawFacilityRemnants(plan.facilityRemnants);
     const hallways = [
       plan.truck.stem, ...plan.truck.branches, plan.excavationLink, ...plan.lanes.map(lane => pointPath(lane.entry)),
       ...plan.lanes.map(lane => pointPath(lane.track)),
@@ -626,7 +706,7 @@
     line(throatEntry, colors.floor, plan.throatWidth);
     for (const bay of plan.frontBays) roomBox(bay.center, 76, 30, colors.bay, colors.bayEdge);
     line(plan.clearRoute, colors.clear, 7);
-    plan.seams.forEach(seam => line(seam, colors.seam, 4, [7, 7]));
+    for (const site of plan.entranceDigs) drawDigTunnel(site, colors.seam, [7, 7]);
     for (const site of plan.digs.sides) {
       drawDigTunnel(site, colors.seam, [7, 7]);
       const labelY = site.center.y < plan.start.y ? site.center.y - 12 : site.center.y + 36;
@@ -680,10 +760,77 @@
       textAt(lane.name, mapLabel.x - 12, mapLabel.y - 25,
         { color: index === plan.clearLane ? colors.clear : colors.muted, size: 16, bold: true, outline: true });
     });
-    plan.hazards.forEach((hazard, index) => {
+    if (comparison) drawModeRoutes(plan, showSecrets);
+    for (const remnant of plan.facilityRemnants) {
+      textAt(remnant.name, remnant.center.x, remnant.center.y + remnant.side * 18,
+        { size: 13, bold: true, outline: true });
+    }
+    drawRescueCage(plan.rescueCage.position);
+    (comparison ? [] : plan.hazards).forEach((hazard, index) => {
       circle(hazard.point, 14, colors.dangerBg, colors.danger);
       textAt(index + 1, hazard.point.x, hazard.point.y + 5, { color: colors.danger, size: 15, bold: true });
     });
+  }
+
+  function drawFacilityRemnants(remnants) {
+    for (const { center: {x, y}, side } of remnants) {
+      // Exposed foundation edge. The irregular back represents cave rock covering the rest.
+      const points = [[x-35,y+side*7],[x+37,y+side*7],[x+37,y-side*8],
+        [x+18,y-side*13],[x+7,y-side*6],[x-6,y-side*17],[x-22,y-side*8],[x-35,y-side*11]];
+      context.beginPath();
+      context.moveTo(...points[0]);
+      for (const point of points.slice(1)) context.lineTo(...point);
+      context.closePath();
+      context.fillStyle = '#6c5941';
+      context.fill();
+      line([[x-35,y+side*7],[x+37,y+side*7],[x+37,y-side*8]], '#a18d6f', 2);
+    }
+  }
+
+  function drawRescueCage({x, y}) {
+    roomBox({x,y}, 21, 17, '#514b34', colors.escape);
+    for (const offset of [-5,0,5]) line([[x+offset,y-6],[x+offset,y+6]], colors.escape, 1.1);
+    textAt('Caged animal', x + 15, y + 5, { size: 14, align: 'left', outline: true });
+  }
+
+  // Mode layers share the generated replay and its original world coordinates.
+  function drawModeRoutes(plan, showSecrets) {
+    const [westJunction, crossing, eastJunction] = plan.lanes[1].points;
+    const west = (westJunction.x + crossing.x) / 2;
+    const east = (crossing.x + eastJunction.x) / 2;
+    const y = crossing.y;
+    const bypass = pointPath([plan.lanes[2].points[0], plan.lanes[2].points[1], plan.lanes[2].points[2]]);
+    line(bypass, colors.clear, 8);
+    const name = activeMode === 'horror' ? 'Covered bypass' : 'Service-yard loop';
+    textAt(name, crossing.x, plan.lanes[2].points[1].y + 26, { size: 15, bold: true, outline: true });
+
+    if (activeMode === 'horror') {
+      line([[west, y], [east, y]], colors.seam, 12);
+      const patrol = [[west - 18, y - 6], [east + 18, y - 6]];
+      line(patrol, colors.patrol, 3, [7, 5]);
+      arrow(patrol, colors.patrol);
+      textAt('Exposed catwalk', crossing.x, y - 21, { size: 15, bold: true, outline: true });
+      if (showSecrets) {
+        const crawl = plan.digs.secrets.find(site => site.cells.join('/') === 'D3/D4');
+        line(crawl.path, colors.patrol, 3, [2, 8]);
+        textAt('Crawl after mining', crawl.center.x + 11, crawl.center.y + 15,
+          { size: 13, align: 'left', outline: true });
+      }
+    } else {
+      const gap = 83;
+      roomBox(crossing, gap, 33, colors.spillway, colors.platform);
+      for (const offset of [-28, -9, 10, 29]) {
+        roomBox({ x: crossing.x + offset, y }, 11, 17, colors.platform, colors.border);
+      }
+      const gateX = east + 11;
+      const returnPath = [[gateX, y], [gateX, y - 37], [west - 11, y - 37], [west - 11, y]];
+      line(returnPath, colors.platform, 3, [5, 5]);
+      arrow(returnPath, colors.platform);
+      roomBox({ x: gateX, y: y - 12 }, 9, 8, colors.spillway, colors.platform);
+      textAt('Far-side return gate', crossing.x, y - 47, { size: 14, bold: true, outline: true });
+      textAt('Platform hops', crossing.x, y + 31, { size: 15, bold: true, outline: true });
+    }
+
   }
 
   function drawDigTunnel(site, color, dash) {
@@ -707,9 +854,9 @@
   function showDigSites() {
     const showSecrets = field('show-secrets').checked;
     const { sides, secrets } = displayedPlan.digs;
-    const sections = site => site.sections + (site.sections === 1 ? ' section to mine.' : ' sections to mine.');
+    const sections = site => site.sections + ' separate sections to mine.';
     const labels = sides.map(site => site.cell + ' · ' + site.name + '. ' + sections(site));
-    for (const bay of displayedPlan.frontBays) labels.push(bay.cell + ' → C3 · ' + bay.name + ' entrance seam.');
+    for (const site of displayedPlan.entranceDigs) labels.push(site.cell + ' → C3 · Entrance seam. ' + sections(site));
     if (showSecrets) {
       for (const secret of secrets) labels.push(secret.cells.join(' ↔ ') + ' · Secret shortcut. ' + sections(secret));
     }
@@ -721,7 +868,23 @@
     field('dig-sites').replaceChildren(...items);
     field('secret-key').hidden = !showSecrets;
     field('rock-key').hidden = displayedPlan.rockScreens.length === 0;
-    drawMap(displayedPlan, showSecrets);
+    const comparison = comparisons[displayedPlan.replay]?.[activeMode];
+    field('mode-description').textContent = comparison?.description ??
+      'Generated RF7 layout. The two-mode proposal is available on RF7-4-1-Scout with the default layout settings.';
+    field('mode-check').textContent = comparison?.check ?? '';
+    field('hazard-key').hidden = Boolean(comparison);
+    field('patrol-key').hidden = !comparison || activeMode !== 'horror';
+    field('crawl-key').hidden = field('patrol-key').hidden || !showSecrets;
+    field('platform-key').hidden = !comparison || activeMode !== 'obstacle';
+    field('gate-key').hidden = field('platform-key').hidden;
+    const entries = comparison?.details ?? displayedPlan.hazards.map(hazard =>
+      hazard.cell + ' · ' + hazard.name + '. ' + hazard.detail);
+    field('hazards').replaceChildren(...entries.map(label => {
+      const item = document.createElement('li');
+      item.textContent = label;
+      return item;
+    }));
+    drawMap(displayedPlan, showSecrets, comparison);
   }
 
   function refresh() {
@@ -741,7 +904,7 @@
     if (expertRequested) {
       reason = expert ? ' Expert challenge selected for this run.' : ' Expert unlocks at six relic extractions on this map.';
     }
-    field('applied-tier').textContent = tiers[tier] + ' · ' + plan.hazards.length + (plan.hazards.length === 1 ? ' hazard' : ' hazards');
+    field('applied-tier').textContent = 'Abandoned Pump Works · ' + tiers[tier];
     field('replay').textContent = plan.replay;
     field('tier-reason').textContent = capNote + reason;
     const branches = plan.scoutThird ? 'three open branches, including the Scout path to B3.' :
@@ -750,24 +913,47 @@
       laneNames[plan.clearLane] + ' stays clear of added hazards. The three middle hallways connect at C, E and G, then rejoin at I3. ' +
       'All dig sites are optional. ' +
       'The relic is at ' + plan.relic.cell + '. Use the J2 ledge to return to H2.';
+    field('run-rules').textContent = 'Both modes recover the relic at the truck. ' +
+      'Optional animal rescue · Look for the cage in the ' + plan.rescueCage.cell +
+      ' side dig. Fuel cells do not recharge the truck.';
     const variations = [];
     variations.push('Truck split · ' + truckPatterns[plan.truckPattern] + '. Burrow entrance · ' + plan.throatProfile + '.');
     if (plan.frontBays.length === 2) variations.push('This seed has both entrance dig bays.');
     else if (plan.frontBays.length === 1) variations.push('This seed has a ' + plan.frontBays[0].name.toLowerCase() + ' entrance dig bay.');
     else variations.push('This seed uses side and secret dig sites.');
     variations.push('Staggers and solid rock screens in ' + plan.sections.join(', ') + '.');
+    variations.push('Natural cave connections surround the buried ' +
+      plan.facilityRemnants.map(remnant => remnant.name.toLowerCase()).join(', ') + '.');
     if (plan.assetChanges.includes('seams')) variations.push('Entrance seam bends shift within their usual approach.');
     if (mode === 'seams' && !plan.frontBays.length) variations.push('Choose an entrance bay to compare seam bends.');
     if (plan.room) variations.push('A ' + plan.room.name.toLowerCase() + ' in ' + plan.room.cell + ' connects back to the hallway at both ends.');
     if (plan.burrowRooms.length > 1) variations.push('The relic rotates among J2, I4, and J4.');
     field('asset-summary').textContent = variations.join(' ');
-    const hazardRows = plan.hazards.map(hazard => {
-      const item = document.createElement('li');
-      item.textContent = hazard.cell + ' · ' + hazard.name + '. ' + hazard.detail;
-      return item;
-    });
-    field('hazards').replaceChildren(...hazardRows);
     showDigSites();
+  }
+
+  function selectMode(mode) {
+    activeMode = mode;
+    for (const id of modeIds) {
+      const tab = field(id + '-tab');
+      tab.setAttribute('aria-selected', String(id === mode));
+      tab.tabIndex = id === mode ? 0 : -1;
+    }
+    field('mode-panel').setAttribute('aria-labelledby', mode + '-tab');
+    showDigSites();
+  }
+
+  for (const [index, id] of modeIds.entries()) {
+    const tab = field(id + '-tab');
+    tab.addEventListener('click', () => selectMode(id));
+    tab.addEventListener('keydown', event => {
+      const adjacent = modeIds[1 - index];
+      const target = { ArrowLeft: adjacent, ArrowRight: adjacent, Home: modeIds[0], End: modeIds.at(-1) }[event.key];
+      if (!target) return;
+      event.preventDefault();
+      selectMode(target);
+      field(target + '-tab').focus();
+    });
   }
 
   form.addEventListener('submit', event => {
