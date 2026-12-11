@@ -10,6 +10,10 @@ tags:
 
 This catalog covers the maps and variants available in the selectors for the published Roblox build, **version 909**. Draft layouts in the selectors are listed under their in-game names. [Play RADIATIONFOREST on Roblox](https://www.roblox.com/games/128517635229608/RADIATIONFOREST)
 
+## Seeded map planning
+
+The [RF7 Pump Works planner guide](docs/seed-planner.md) links to the browser preview, gives exact Scout replay settings, and describes the proposed Horror and Exploration comparison. New teammates can start with the [collaborator handoff](docs/collaborator-handoff.md).
+
 ## Expedition
 
 ### Toxic Forest

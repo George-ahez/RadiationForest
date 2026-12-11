@@ -2,11 +2,11 @@
 
 ## 1. Get access
 
-Ask the owner for access to the [private GitHub repository](https://github.com/George-ahez/RadiationForest) and **Edit** access to the [Radiation Forest Roblox place](https://www.roblox.com/games/128517635229608/RADIATIONFOREST). Accept the GitHub invitation from your own account. Sign in to Roblox Studio on your own account and open the shared place from Creator Dashboard. The place ID is `128517635229608`.
+Anyone can read the [GitHub repository](https://github.com/George-ahez/RadiationForest). Ask the owner for write access if you need to commit changes. For Studio work, ask for **Edit** access to the [Radiation Forest Roblox place](https://www.roblox.com/games/128517635229608/RADIATIONFOREST). Sign in to Studio on your own account and open the shared place from Creator Dashboard. The place ID is `128517635229608`.
 
 ## 2. Open both places where the project lives
 
-Clone the private repository to your computer:
+Clone the repository to your computer.
 
 ```sh
 git clone https://github.com/George-ahez/RadiationForest.git
@@ -14,11 +14,20 @@ git clone https://github.com/George-ahez/RadiationForest.git
 
 Open that `RadiationForest` folder as a project in Codex Desktop and start a new chat. If you already have a clone, pull the latest `main` before starting. Keep the Roblox place open in Studio in **Edit** mode. Enable Studio as an MCP server in Studio's Assistant settings so your Codex chat can inspect and work on the place. Ask Codex to confirm the place ID before editing.
 
-GitHub contains the design guides and selected backups. Inspect the shared Studio place for current map scripts, models and the actual place version. The older version number in the repository's map catalog is a published snapshot.
+GitHub contains the design guides, the browser seed planner, and selected backups. Inspect the shared Studio place for current map scripts, models and the actual place version. The older version number in the repository's map catalog is a published snapshot.
 
 ## 3. Start the chat with the current task
 
-Read [AGENTS.md](../AGENTS.md) and the [underground map guide](underground-map-guide.md). Copy this prompt into the new chat and fill in the last line:
+For seeded map planning, start with the [RF7 seed planner guide](seed-planner.md) and open the local [Pump Works HTML preview](previews/radiation-forest-seed-planner.html). Use `RF7-4-1-Scout` as the baseline for the proposed Horror and Exploration comparison. A browser preview can be reviewed without opening Studio.
+
+```text
+I'm collaborating on Radiation Forest. Read AGENTS.md and docs/seed-planner.md.
+Use docs/previews/radiation-forest-seed-planner.html as the current RF7 builder.
+Reproduce RF7-4-1-Scout and use it to compare Horror and Exploration on the same map.
+Keep this pass preview-only. Flag routes, jumps, and Digger behavior for Studio testing.
+```
+
+For live underground map work, read [AGENTS.md](../AGENTS.md) and the [underground map guide](underground-map-guide.md). Copy this prompt into the new chat and fill in the last line:
 
 ```text
 I'm collaborating on Radiation Forest. Read AGENTS.md, docs/collaborator-handoff.md,
@@ -33,7 +42,7 @@ saved place version. Publish only if I explicitly ask.
 Current task: [what to change, the target map, and the expected result]
 ```
 
-For an in-flight task, add the last saved draft version, the exact thing another person was working on, steps to reproduce it, and any asset IDs or references. Upload reference images into the new chat or put approved copies in the private repository so everyone can access them from their own machine.
+For an in-flight task, add the last saved draft version, the exact thing another person was working on, steps to reproduce it, and any asset IDs or references. Upload reference images into the new chat or commit copies approved for public sharing to the repository.
 
 ## Baseline for underground map work
 

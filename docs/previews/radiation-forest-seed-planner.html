@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radiation Forest Seed Planner</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 16px/1.45 system-ui, sans-serif;
+      --bg: #141914;
+      --surface: #1d251e;
+      --line: #435146;
+      --text: #eff3e8;
+      --muted: #b7c4b4;
+      --green: #b8ec9b;
+      --gold: #f2c587;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    main { max-width: 1400px; margin: auto; padding: clamp(14px, 3vw, 34px); }
+    header { margin-bottom: 22px; }
+    header p { color: var(--muted); margin: .3em 0 0; }
+    header .project { color: var(--green); font-weight: 650; }
+    h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.04; letter-spacing: -.055em; margin: .08em 0; }
+    h2 { font-size: 1.08rem; line-height: 1.3; margin: 0; }
+    h3 { font-size: .96rem; margin: 13px 0 0; }
+    .layout { display: grid; grid-template-columns: 276px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+    .settings { padding: 17px; }
+    .settings h2 { margin-bottom: 12px; }
+    label { display: block; font-weight: 650; font-size: .92rem; margin: 11px 0 4px; }
+    input, select, button { font: inherit; }
+    input, select {
+      display: block; width: 100%; padding: 7px 9px; border: 1px solid #6b7a6a;
+      border-radius: 5px; color: var(--text); background: #131b15;
+    }
+    :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+    .field-hint { margin: 4px 0 0; color: var(--muted); font-size: .82rem; }
+    .check-label { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+    input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--green); }
+    .seed-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .actions { display: flex; gap: 8px; margin-top: 15px; }
+    .actions button { cursor: pointer; padding: 7px 9px; font-size: .87rem; font-weight: 700; border: 1px solid #72846d; border-radius: 5px; }
+    .actions .primary { color: #192414; background: var(--green); border-color: var(--green); }
+    .actions .secondary { color: var(--text); background: #283328; }
+    .card-head { padding: 14px 17px 12px; }
+    .card-head p { color: var(--muted); margin: 5px 0 0; font-size: .9rem; }
+    .status { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 14px; flex-wrap: wrap; }
+    .status h2 { color: var(--green); font-size: 1.26rem; }
+    #replay { color: var(--gold); font: .85rem ui-monospace, monospace; }
+    .map { overflow: auto; border-block: 1px solid var(--line); }
+    canvas { display: block; width: 100%; min-width: 688px; height: auto; }
+    .legend { display: flex; flex-wrap: wrap; gap: 7px 16px; margin: 0; padding: 11px 17px; list-style: none; color: var(--muted); font-size: .84rem; }
+    .legend li { display: flex; align-items: center; gap: 7px; }
+    .legend li[hidden] { display: none; }
+    .swatch { width: 17px; border-top: 3px solid var(--swatch); }
+    .swatch.dashed { border-top-style: dashed; }
+    .swatch.threat { width: 10px; height: 10px; border: 1px solid var(--gold); border-radius: 50%; background: #453425; }
+    .swatch.rock { width: 15px; height: 9px; border: 1px solid #c6b99b; background: #4d4740; }
+    .details { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; margin-top: 16px; }
+    .details section { padding: 16px 17px; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 10px 0 0; font-size: .91rem; }
+    dt { font-weight: 700; }
+    dd { margin: 0; color: var(--muted); }
+    .result-list { padding-left: 20px; margin: 9px 0 0; font-size: .91rem; color: var(--muted); }
+    .result-list li { margin: 4px 0; }
+    .detail-note { color: var(--muted); font-size: .87rem; margin: 8px 0 0; }
+    @media (max-width: 850px) {
+      .layout { grid-template-columns: minmax(0,1fr); }
+      .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+    }
+    @media (max-width: 550px) {
+      .settings-grid, .details { display: block; }
+      .details section + section { margin-top: 14px; }
+      dl { grid-template-columns: 1fr; gap: 2px; }
+      dd { margin-bottom: 6px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="project">Radiation Forest</p>
+    <h1>Expedition seed planner</h1>
+    <p>Generate an Abandoned Pump Works layout from the crew’s experience on this map, recent runs, and a repeatable seed.</p>
+  </header>
+  <div class="layout">
+    <form id="controls" class="panel settings">
+      <h2>Run settings</h2>
+      <div class="settings-grid">
+        <div>
+          <label for="clears">Relic extractions on this map</label>
+          <input id="clears" type="number" min="0" max="999999" step="1" value="3" required>
+          <p class="field-hint">Use the lowest lifetime count in the crew. Keep this count through rebirth.</p>
+        </div>
+        <div>
+          <label for="previous">Current automatic tier</label>
+          <select id="previous">
+            <option value="0">Scout</option>
+            <option value="1" selected>Standard</option>
+            <option value="2">Veteran</option>
+          </select>
+        </div>
+        <div>
+          <label for="streak">Recent results</label>
+          <select id="streak">
+            <option value="0">No qualifying streak</option>
+            <option value="1">3 relic extractions in a row</option>
+            <option value="-1">2 failed extractions in a row</option>
+          </select>
+        </div>
+        <div>
+          <label class="check-label" for="expert"><input id="expert" type="checkbox" aria-describedby="expert-hint">Expert challenge</label>
+          <p class="field-hint" id="expert-hint">Optional after six relic extractions on this map.</p>
+        </div>
+        <div class="seed-inputs">
+          <div>
+            <label for="seed">Base seed</label>
+            <input id="seed" type="number" min="1" max="4294967295" step="1" value="4" required>
+          </div>
+          <div>
+            <label for="run">Run number</label>
+            <input id="run" type="number" min="1" max="999999" step="1" value="1" required>
+          </div>
+        </div>
+        <div>
+          <label for="asset-mode">Asset variation</label>
+          <select id="asset-mode">
+            <option value="classic">Base layout</option>
+            <option value="seams">Entrance seams</option>
+            <option value="room">Side room</option>
+            <option value="burrows">Burrow chambers</option>
+            <option value="mix">Mix one or two</option>
+          </select>
+          <p class="field-hint">Compare asset changes using the same seed and tier.</p>
+        </div>
+        <div>
+          <label for="front-bays">Entrance dig bays</label>
+          <select id="front-bays">
+            <option value="seed">Seed decides</option>
+            <option value="none">Neither bay</option>
+            <option value="north">North only</option>
+            <option value="south">South only</option>
+            <option value="both">Both bays</option>
+          </select>
+        </div>
+        <div>
+          <label for="middle-mode">Staggered sections</label>
+          <select id="middle-mode">
+            <option value="seed">Seed decides</option>
+            <option value="all">All sections, B–H</option>
+          </select>
+        </div>
+        <div>
+          <label for="truck-pattern">Truck route pattern</label>
+          <select id="truck-pattern">
+            <option value="seed">Seed decides</option>
+            <option value="v">V-shaped</option>
+            <option value="straight">Straight branches</option>
+            <option value="offset">Offset branches</option>
+          </select>
+        </div>
+        <div>
+          <label for="burrow-width">Burrow entrance width</label>
+          <select id="burrow-width">
+            <option value="tier">Default for tier</option>
+            <option value="narrow">Narrow</option>
+            <option value="wider">Wider</option>
+            <option value="wide">Wide</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="secondary" type="submit">Apply settings</button>
+        <button class="primary" type="button" id="next">Next seed</button>
+      </div>
+      <p class="field-hint">Next seed advances the run number and applies these settings.</p>
+    </form>
+
+    <section class="panel" aria-labelledby="applied-tier">
+      <div class="card-head" aria-live="polite">
+        <div class="status">
+          <h2 id="applied-tier">Standard</h2>
+          <code id="replay"></code>
+        </div>
+        <p id="tier-reason"></p>
+        <label class="check-label" for="show-secrets"><input id="show-secrets" type="checkbox" checked>Show secret dig sites</label>
+      </div>
+      <div class="map" tabindex="0" aria-label="Abandoned Pump Works map. Scroll horizontally if needed.">
+        <canvas id="map" aria-label="Abandoned Pump Works truck approaches, dig sites, and burrows" aria-describedby="route-summary" width="2300" height="1000" role="img"></canvas>
+      </div>
+      <ul class="legend" aria-label="Map legend">
+        <li><span class="swatch" style="--swatch:#94ac98"></span>Hallway</li>
+        <li><span class="swatch" style="--swatch:#b8ec9b"></span>Clear route</li>
+        <li><span class="swatch dashed" style="--swatch:#efb783"></span>Mineable route</li>
+        <li id="secret-key"><span class="swatch dashed" style="--swatch:#d6b7f0"></span>Secret dig link</li>
+        <li id="rock-key"><span class="swatch rock"></span>Solid rock screen</li>
+        <li><span class="swatch rock" style="background:#efb783"></span>Section of rock to mine</li>
+        <li><span class="swatch dashed" style="--swatch:#f2e297"></span>One-way return</li>
+        <li><span class="swatch threat"></span>Hazard marker</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="details">
+    <section class="panel" aria-labelledby="seed-result">
+      <h2 id="seed-result">Routes and hazards</h2>
+      <p class="detail-note" id="route-summary"></p>
+      <p class="detail-note" id="asset-summary"></p>
+      <ol class="result-list" id="hazards"></ol>
+      <h3>Dig sites</h3>
+      <ul class="result-list" id="dig-sites"></ul>
+    </section>
+    <section class="panel" aria-labelledby="rule-title">
+      <h2 id="rule-title">Difficulty rules</h2>
+      <dl>
+        <dt>Map experience</dt><dd>Scout before the first relic extraction. Standard unlocks at one and Veteran at three. Expert is optional at six. Use the lowest extraction count in the crew.</dd>
+        <dt>Recent results</dt><dd>Start at Scout. Raise one automatic tier after three relic extractions in a row. Lower one after two failed extractions in a row. Use each streak once.</dd>
+        <dt>Pressure</dt><dd>Scout adds rubble. Standard adds a dark stretch. Veteran adds a Digger crossing. Expert adds an optional crawl section.</dd>
+        <dt>Tunnel length</dt><dd>Scout digs have one rock section. Standard has one or two. Veteran can have two or three, and Expert three or four, with room for longer tunnels and more turns.</dd>
+        <dt>Fast progression</dt><dd>Aim for a first rebirth in under five hours, with frequent early pet and loot finds. Keep full collections, deeper maps, and high rebirth counts as longer goals.</dd>
+        <dt>XP and play time</dt><dd>Use higher XP costs, 2× XP and bonus tokens for rebirth pacing. Use session length to offer shorter runs. Map difficulty follows extraction results.</dd>
+      </dl>
+    </section>
+  </div>
+  <noscript><p>Open this HTML in a browser with JavaScript available to generate a map.</p></noscript>
+</main>
+
+<script>
+  'use strict';
+  const version = 'RF7';
+  const tiers = ['Scout', 'Standard', 'Veteran', 'Expert'];
+  const automaticUnlocks = [0, 1, 3];
+  const expertUnlock = 6;
+  const laneNames = ['Upper', 'Center', 'Lower'];
+  const truckPatterns = { v: 'V-shaped', straight: 'Straight branches', offset: 'Offset branches' };
+  const burrowWidths = { narrow: 15, wider: 20, wide: 22 };
+  const assetGroups = ['seams', 'room', 'burrows'];
+  const hazardTypes = [
+    { name: 'Loose rubble', detail: 'Slow crossing with visible debris.' },
+    { name: 'Dark stretch', detail: 'No fixed lamps. Leave an obvious exit marker.' },
+    { name: 'Digger crossing', detail: 'Telegraph a patrol that crosses this hallway.' },
+    { name: 'Low crawl section', detail: 'Optional squeeze on this lane. The other routes stay open.' }
+  ];
+  const grid = { x: 48, y: 48, w: 105, h: 81, columns: 10, rows: 5 };
+  const world = { width: 1150, height: 500 };
+
+  function difficulty(clears, previous, change, expertRequested = false) {
+    const cap = automaticUnlocks.findLastIndex(required => clears >= required);
+    const start = Math.min(previous, cap);
+    const automatic = Math.max(0, Math.min(start + change, cap));
+    const expert = expertRequested && clears >= expertUnlock;
+    return { tier: expert ? 3 : automatic, automatic, start, cap, expert };
+  }
+
+  function randomGenerator(seed, run) {
+    let state = (seed ^ Math.imul(run, 0x9e3779b1)) >>> 0;
+    return function random() {
+      state = (state + 0x6d2b79f5) | 0;
+      let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+      mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed);
+      return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function gridPoint(col, row, dy = 0) {
+    return { x: grid.x + (col + .5) * grid.w, y: grid.y + (row + .5) * grid.h + dy };
+  }
+
+  function cellName(col, row) {
+    return String.fromCharCode(65 + col) + (row + 1);
+  }
+
+  function pointPath(points) {
+    return points.map(point => [point.x, point.y]);
+  }
+
+  function chooseAssetGroups(seed, run, mode, hasFrontBay) {
+    if (mode === 'classic') return [];
+    if (mode === 'seams' && !hasFrontBay) return [];
+    if (mode !== 'mix') return [mode];
+    const random = randomGenerator(seed ^ 0x44c3583d, run);
+    const remaining = assetGroups.filter(group => hasFrontBay || group !== 'seams');
+    const count = 1 + Math.floor(random() * 2);
+    return Array.from({ length: count }, () => {
+      const [group] = remaining.splice(Math.floor(random() * remaining.length), 1);
+      return group;
+    });
+  }
+
+  function chooseFrontBays(seed, run, setting) {
+    if (setting !== 'seed') return setting;
+    const options = ['both', 'south', 'north', 'none'];
+    return options[Math.floor(randomGenerator(seed ^ 0x6389643a, run)() * options.length)];
+  }
+
+  function planTruckApproaches(start, north, south, crosscut, scoutThird, pattern) {
+    const door = { x: start.x + 47, y: start.y };
+    const fork = { x: crosscut.x - 29, y: start.y };
+    const branches = [north, south].map(junction => {
+      const points = [fork];
+      if (pattern === 'straight') points.push({ x: fork.x, y: junction.y });
+      if (pattern === 'offset') {
+        const y = fork.y + .4 * (junction.y - fork.y);
+        const x = fork.x - 18;
+        points.push({ x: fork.x, y }, { x, y }, { x, y: junction.y });
+      }
+      points.push(junction);
+      return pointPath(points);
+    });
+    if (scoutThird) branches.push(pointPath([fork, crosscut]));
+    return { door, fork, stem: pointPath([start, door, fork]), branches };
+  }
+
+  function planMiddle(seed, run, fullSpan) {
+    const random = randomGenerator(seed ^ 0x1cbc8f7b, run);
+    const available = [1, 2, 3, 4, 5, 6];
+    const count = fullSpan ? 6 : 1 + Math.floor(random() * 6);
+    const selected = Array.from({ length: count }, () =>
+      available.splice(Math.floor(random() * available.length), 1)[0]
+    ).sort((a, b) => a - b);
+    const rockScreens = [];
+    const lanes = laneNames.map((name, laneIndex) => {
+      const row = laneIndex + 1;
+      let offset = 0;
+      const direction = random() < .5 ? -1 : 1;
+      let previous = gridPoint(1, row);
+      let entry;
+      const points = [];
+      const track = [];
+      for (let section = 1; section <= 6; section++) {
+        const selectionIndex = selected.indexOf(section);
+        const stagger = selectionIndex >= 0 &&
+          (selectionIndex % 3 === laneIndex || selected[laneIndex % selected.length] === section);
+        const piece = [previous];
+        if (stagger) {
+          offset = offset === 0 ? direction * 23 : 0;
+          const turnX = previous.x + 38 + laneIndex * 11 + Math.floor(random() * 8);
+          piece.push({ x: turnX, y: previous.y }, { x: turnX, y: gridPoint(section + 1, row, offset).y });
+          if (selectionIndex % 3 === laneIndex) rockScreens.push({ x: turnX + 20, y: previous.y });
+        }
+        const next = gridPoint(section + 1, row, offset);
+        piece.push(next);
+        points.push(next);
+        if (section === 1) {
+          entry = piece;
+          track.push(next);
+        } else {
+          track.push(...piece.slice(1));
+        }
+        previous = next;
+      }
+      return { name, row, points, track, entry };
+    });
+    const sections = selected.map(column => [column, column + 1].map(index => cellName(index, 0)[0]).join('–'));
+    return { lanes, sections, rockScreens };
+  }
+
+  function chooseSideRoom(lanes, random) {
+    const laneIndex = random() < .5 ? 0 : 2;
+    const row = laneIndex === 0 ? 0 : 4;
+    const column = random() < .5 ? 3 : 5;
+    const names = ['Stockroom', 'Gallery', 'Tool cache'];
+    const name = names[Math.floor(random() * names.length)];
+    const center = gridPoint(column, row);
+    const west = lanes[laneIndex].points[column - 3];
+    const east = lanes[laneIndex].points[column - 1];
+    const approach = [
+      [west.x, west.y], [west.x, center.y], [east.x, center.y], [east.x, east.y]
+    ];
+    return { name, cell: cellName(column, row), center, approach };
+  }
+
+  function lanePointAt(lane, x) {
+    const right = lane.track.findIndex(point => point.x > x);
+    return { x, y: lane.track[right - 1].y };
+  }
+
+  function planDigSites(lanes, room, seed, run, tier) {
+    const spans = [34, 48, 65, 84];
+    const minimums = [1, 1, 2, 3];
+    const sectionsFor = random => minimums[tier] + (tier > 0 && random() < .65 ? 1 : 0);
+    const sideRandom = randomGenerator(seed ^ 0x3de502f1, run);
+    const sides = [0, 2].map((laneIndex, index) => {
+      const row = index === 0 ? 0 : 4;
+      let column = sideRandom() < .5 ? 3 : 6;
+      if (room && room.cell.endsWith(String(row + 1))) {
+        column = room.cell.startsWith('D') ? 6 : 3;
+      }
+      const center = gridPoint(column, row);
+      const span = spans[tier];
+      const west = lanePointAt(lanes[laneIndex], center.x - span);
+      const east = lanePointAt(lanes[laneIndex], center.x + span);
+      const jog = tier >= 2 ? (index === 0 ? -19 : 19) : 0;
+      const path = [[west.x, west.y], [west.x, center.y]];
+      if (jog) {
+        path.push([center.x - 28, center.y], [center.x - 28, center.y + jog],
+          [center.x + 28, center.y + jog], [center.x + 28, center.y]);
+      }
+      path.push([east.x, center.y], [east.x, east.y]);
+      return {
+        name: index === 0 ? 'North side dig' : 'South side dig',
+        cell: cellName(column, row),
+        center,
+        sections: sectionsFor(sideRandom),
+        path
+      };
+    });
+    const secretRandom = randomGenerator(seed ^ 0x2974dc51, run);
+    const count = 1 + Math.floor(secretRandom() * 2);
+    const candidates = [3, 5, 7];
+    const secrets = Array.from({ length: count }, () => {
+      const [column] = candidates.splice(Math.floor(secretRandom() * candidates.length), 1);
+      const laneIndex = secretRandom() < .5 ? 0 : 1;
+      const cellX = gridPoint(column, 2).x;
+      const x = cellX + (column === 7 || secretRandom() < .5 ? -29 : 29);
+      const width = Math.min([0, 25, 50, 68][tier], column === 7 ? 55 : 68);
+      const endX = column === 7 || x > cellX ? x - width : x + width;
+      const upper = lanePointAt(lanes[laneIndex], x);
+      const lower = lanePointAt(lanes[laneIndex + 1], endX);
+      const y = (upper.y + lower.y) / 2;
+      const path = width ? [[x, upper.y], [x, y], [endX, y], [endX, lower.y]] : pointPath([upper, lower]);
+      return {
+        cells: [cellName(column, lanes[laneIndex].row),
+          cellName(Math.floor((endX - grid.x) / grid.w), lanes[laneIndex + 1].row)],
+        center: { x: (x + endX) / 2, y },
+        sections: sectionsFor(secretRandom),
+        path
+      };
+    });
+    return { sides, secrets };
+  }
+
+  function generatePlan(baseSeed, run, tier, mode = 'classic', baySetting = 'seed', middleMode = 'seed',
+    truckSetting = 'seed', widthSetting = 'tier') {
+    const random = randomGenerator(baseSeed, run);
+    const bayChoice = chooseFrontBays(baseSeed, run, baySetting);
+    const assetChanges = chooseAssetGroups(baseSeed, run, mode, bayChoice !== 'none');
+    const clearLane = Math.floor(random() * 3);
+    const { lanes, sections, rockScreens } = planMiddle(baseSeed, run, middleMode === 'all');
+    const start = gridPoint(0, 2);
+    const north = gridPoint(1, 1);
+    const crosscut = gridPoint(1, 2);
+    const south = gridPoint(1, 3);
+    const junctions = [
+      { side: 'north', name: 'North', center: north, cell: 'B2' },
+      { side: 'south', name: 'South', center: south, cell: 'B4' }
+    ];
+    const frontBays = junctions.filter(({ side }) => bayChoice === side || bayChoice === 'both');
+    const throat = gridPoint(8, 2);
+    const hub = gridPoint(9, 2);
+    const ledgeAccess = { ...gridPoint(9, 1), cell: 'J2' };
+    const burrowRooms = [ledgeAccess];
+    if (assetChanges.includes('burrows')) {
+      burrowRooms.push({ ...gridPoint(8, 3), cell: 'I4' }, { ...gridPoint(9, 3), cell: 'J4' });
+    }
+    const burrowRandom = randomGenerator(baseSeed ^ 0x5fe274bd, run);
+    const relic = burrowRooms[Math.floor(burrowRandom() * burrowRooms.length)];
+    const scoutThird = tier === 0 && randomGenerator(baseSeed ^ 0x524f42a9, run)() < .55;
+    const styles = Object.keys(truckPatterns);
+    const truckPattern = truckSetting === 'seed'
+      ? styles[Math.floor(randomGenerator(baseSeed ^ 0x12f53953, run)() * styles.length)]
+      : truckSetting;
+    const truck = planTruckApproaches(start, north, south, crosscut, scoutThird, truckPattern);
+    const excavationLink = pointPath([north, crosscut, south]);
+    const switches = [0, 2, 4].map(column => pointPath(lanes.map(lane => lane.points[column])));
+    const approaches = lanes.map(lane => pointPath([lane.points[5], throat]));
+    const throatPath = pointPath([throat, hub, ledgeAccess]);
+    const throatProfile = widthSetting === 'tier' ? ['wide', 'wider', 'narrow', 'narrow'][tier] : widthSetting;
+    const burrowBranches = burrowRooms.slice(1).map(chamber => pointPath([hub, chamber]));
+    const clearRoute = pointPath(lanes[clearLane].track);
+    const northBend = gridPoint(2, 1, 30);
+    const southBend = gridPoint(2, 3, -30);
+    northBend.x -= 34;
+    southBend.x -= 34;
+    if (assetChanges.includes('seams')) {
+      const seamRandom = randomGenerator(baseSeed ^ 0x3bcae531, run);
+      northBend.x -= 6 + Math.floor(seamRandom() * 15);
+      southBend.x -= 6 + Math.floor(seamRandom() * 15);
+    }
+    const seams = frontBays.map(bay =>
+      pointPath([bay.center, bay.side === 'north' ? northBend : southBend, lanes[1].points[0]])
+    );
+    const escape = pointPath([ledgeAccess, gridPoint(9, 0), gridPoint(8, 0), lanes[0].points[5]]);
+    const room = assetChanges.includes('room')
+      ? chooseSideRoom(lanes, randomGenerator(baseSeed ^ 0x71408d9b, run))
+      : null;
+    const digs = planDigSites(lanes, room, baseSeed, run, tier);
+    const available = lanes.flatMap((lane, index) => index === clearLane ? [] :
+      [3, 5, 7].map(column => ({
+        cell: cellName(column, lane.row), lane: lane.name, point: lane.points[column - 2]
+      }))
+    ).filter(slot => slot.cell !== 'H2');
+    const hazards = hazardTypes.slice(0, tier + 1).map(type => {
+      const [slot] = available.splice(Math.floor(random() * available.length), 1);
+      return { ...type, ...slot };
+    });
+    const replayParts = [version, baseSeed, run, tiers[tier]];
+    if (mode !== 'classic') replayParts.push(mode);
+    if (baySetting !== 'seed') replayParts.push('bays', baySetting);
+    if (middleMode === 'all') replayParts.push('all-sections');
+    if (truckSetting !== 'seed') replayParts.push('truck', truckSetting);
+    if (widthSetting !== 'tier') replayParts.push('burrow', widthSetting);
+    return {
+      tier, replay: replayParts.join('-'), assetChanges, room, digs, frontBays, rockScreens, sections, scoutThird,
+      truck, truckPattern, throatProfile, throatWidth: burrowWidths[throatProfile],
+      start, north, crosscut, south, throat, hub, relic, ledgeAccess, burrowRooms, burrowBranches,
+      lanesIn: truck.branches, excavationLink, lanes, switches, approaches, throatPath, clearRoute, clearLane,
+      seams, escape, hazards
+    };
+  }
+
+  const canvas = document.getElementById('map');
+  const context = canvas.getContext('2d');
+  const form = document.getElementById('controls');
+  const field = id => document.getElementById(id);
+  let displayedPlan;
+  const colors = {
+    background: '#18231d', grid: '#48574a', text: '#eff3e8', muted: '#a9b7a7',
+    border: '#101914', floor: '#93ab98', clear: '#b8ec9b', seam: '#efb783',
+    escape: '#f2e297', danger: '#f2c587', dangerBg: '#453425',
+    excavation: '#352a21', bay: '#56412c', bayEdge: '#c59c6c', secret: '#d6b7f0'
+  };
+
+  function line(points, color, width, dash = []) {
+    context.beginPath();
+    context.setLineDash(dash);
+    context.strokeStyle = color;
+    context.lineWidth = width;
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    for (const [index, [x, y]] of points.entries()) {
+      if (index === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    }
+    context.stroke();
+    context.setLineDash([]);
+  }
+
+  function textAt(text, x, y, options = {}) {
+    context.font = (options.bold ? '700 ' : '500 ') + (options.size || 17) + 'px system-ui';
+    context.fillStyle = options.color || colors.text;
+    context.textAlign = options.align || 'center';
+    if (options.outline) {
+      context.lineJoin = 'round';
+      context.strokeStyle = colors.border;
+      context.lineWidth = 4;
+      context.strokeText(text, x, y);
+    }
+    context.fillText(text, x, y);
+  }
+
+  function circle(point, radius, fill, stroke) {
+    context.beginPath();
+    context.arc(point.x, point.y, radius, 0, Math.PI * 2);
+    context.fillStyle = fill;
+    context.fill();
+    context.strokeStyle = stroke;
+    context.lineWidth = 2;
+    context.stroke();
+  }
+
+  function roomBox(center, width, height, fill, stroke) {
+    context.beginPath();
+    context.roundRect(center.x - width / 2, center.y - height / 2, width, height, 6);
+    context.fillStyle = fill;
+    context.fill();
+    context.strokeStyle = stroke;
+    context.lineWidth = 2;
+    context.stroke();
+  }
+
+  function arrow(points, color) {
+    const [endX, endY] = points[points.length - 1];
+    const [startX, startY] = points[points.length - 2];
+    const heading = Math.atan2(endY - startY, endX - startX);
+    const length = 16;
+    line([
+      [endX - length * Math.cos(heading - .55), endY - length * Math.sin(heading - .55)],
+      [endX, endY],
+      [endX - length * Math.cos(heading + .55), endY - length * Math.sin(heading + .55)]
+    ], color, 4);
+  }
+
+  function drawGrid() {
+    context.fillStyle = colors.background;
+    context.fillRect(0, 0, world.width, world.height);
+    const gridBottom = grid.y + grid.rows * grid.h;
+    const gridRight = grid.x + grid.columns * grid.w;
+    context.fillStyle = colors.excavation;
+    context.fillRect(grid.x, grid.y, 2 * grid.w + 15, 4.4 * grid.h);
+    context.fillStyle = '#2b2a20';
+    context.fillRect(grid.x + 8 * grid.w, grid.y, 2 * grid.w, grid.rows * grid.h);
+    for (let col = 0; col <= grid.columns; col++) {
+      const x = grid.x + col * grid.w;
+      line([[x, grid.y], [x, gridBottom]], colors.grid, 1);
+      if (col < grid.columns) textAt(String.fromCharCode(65 + col), x + grid.w / 2, 34, { bold: true, size: 16 });
+    }
+    for (let row = 0; row <= grid.rows; row++) {
+      const y = grid.y + row * grid.h;
+      line([[grid.x, y], [gridRight, y]], colors.grid, 1);
+      if (row < grid.rows) textAt(row + 1, 26, y + grid.h / 2 + 5, { bold: true, size: 16 });
+    }
+    for (let col = 0; col < grid.columns; col++) {
+      for (let row = 0; row < grid.rows; row++) {
+        textAt(cellName(col, row), grid.x + col * grid.w + 7, grid.y + row * grid.h + 16,
+          { color: colors.muted, align: 'left', size: 12 });
+      }
+    }
+  }
+
+  function drawMap(plan, showSecrets) {
+    context.setTransform(canvas.width / world.width, 0, 0, canvas.height / world.height, 0, 0);
+    drawGrid();
+    const hallways = [
+      plan.truck.stem, ...plan.truck.branches, plan.excavationLink, ...plan.lanes.map(lane => pointPath(lane.entry)),
+      ...plan.lanes.map(lane => pointPath(lane.track)),
+      ...plan.switches, ...plan.approaches, plan.throatPath.slice(1), ...plan.burrowBranches
+    ];
+    if (plan.room) hallways.push(plan.room.approach);
+    const throatEntry = plan.throatPath.slice(0, 2);
+    hallways.forEach(path => line(path, colors.border, 22));
+    line(throatEntry, colors.border, plan.throatWidth + 7);
+    hallways.forEach(path => line(path, colors.floor, 15));
+    line(throatEntry, colors.floor, plan.throatWidth);
+    for (const bay of plan.frontBays) roomBox(bay.center, 76, 30, colors.bay, colors.bayEdge);
+    line(plan.clearRoute, colors.clear, 7);
+    plan.seams.forEach(seam => line(seam, colors.seam, 4, [7, 7]));
+    for (const site of plan.digs.sides) {
+      drawDigTunnel(site, colors.seam, [7, 7]);
+      const labelY = site.center.y < plan.start.y ? site.center.y - 12 : site.center.y + 36;
+      textAt('Side dig · ' + site.sections, site.center.x, labelY, { size: 14, bold: true, outline: true });
+    }
+    if (showSecrets) {
+      for (const site of plan.digs.secrets) {
+        drawDigTunnel(site, colors.secret, [3, 7]);
+        textAt('?', site.center.x + 13, site.center.y - 6, { color: colors.secret, size: 15, bold: true, outline: true });
+      }
+    }
+    line(plan.escape, colors.escape, 4, [10, 7]);
+    arrow(plan.escape, colors.escape);
+
+    for (const screen of plan.rockScreens) {
+      roomBox(screen, 18, 13, '#4d4740', '#c6b99b');
+      line([[screen.x - 6, screen.y + 3], [screen.x - 2, screen.y - 3]], '#c6b99b', 1);
+      line([[screen.x + 1, screen.y + 3], [screen.x + 6, screen.y - 3]], '#c6b99b', 1);
+    }
+    roomBox(plan.start, 94, 54, '#304a34', colors.clear);
+    const { x: doorX, y: doorY } = plan.truck.door;
+    line([[doorX, doorY - 8], [doorX, doorY + 8]], colors.clear, 4);
+    circle(plan.truck.fork, 4, colors.floor, colors.border);
+    circle(plan.throat, 10, '#413525', colors.danger);
+    circle(plan.hub, 11, '#3a493a', colors.floor);
+    if (plan.room) {
+      const { center, name } = plan.room;
+      roomBox(center, 106, 34, '#2a4038', '#a3ccb8');
+      textAt(name, center.x, center.y + 5, { size: 13, bold: true });
+    }
+    plan.burrowRooms.filter(chamber => chamber !== plan.relic).forEach(chamber => {
+      circle(chamber, 10, '#3a493a', colors.floor);
+      textAt(chamber === plan.ledgeAccess ? 'Ledge access' : 'Chamber', chamber.x, chamber.y + 30,
+        { size: 13, outline: true });
+    });
+    circle(plan.relic, 14, '#55422b', colors.escape);
+    textAt('Truck approaches', grid.x + grid.w, grid.y + 51, { size: 18, color: colors.seam, bold: true, outline: true });
+    textAt('Truck', plan.start.x, plan.start.y - 2, { size: 15, bold: true });
+    textAt('Safe staging', plan.start.x, plan.start.y + 15, { size: 12, color: colors.clear });
+    for (const bay of plan.frontBays) {
+      const labelOffset = bay.side === 'north' ? -23 : 33;
+      textAt(bay.name + ' dig bay', bay.center.x, bay.center.y + labelOffset, { size: 15, outline: true });
+    }
+    textAt('Crosscut', plan.crosscut.x + 11, plan.crosscut.y + 5, { align: 'left', size: 13, outline: true });
+    textAt('Burrow throat', plan.throat.x, plan.throat.y + 31, { size: 15, outline: true });
+    textAt('Relic', plan.relic.x, plan.relic.y + (plan.relic === plan.ledgeAccess ? -24 : 30),
+      { size: 17, bold: true, outline: true });
+    textAt('Return ledge', plan.hub.x - 90, grid.y + 27, { color: colors.escape, size: 15, outline: true });
+    plan.lanes.forEach((lane, index) => {
+      const mapLabel = lane.points[5];
+      textAt(lane.name, mapLabel.x - 12, mapLabel.y - 25,
+        { color: index === plan.clearLane ? colors.clear : colors.muted, size: 16, bold: true, outline: true });
+    });
+    plan.hazards.forEach((hazard, index) => {
+      circle(hazard.point, 14, colors.dangerBg, colors.danger);
+      textAt(index + 1, hazard.point.x, hazard.point.y + 5, { color: colors.danger, size: 15, bold: true });
+    });
+  }
+
+  function drawDigTunnel(site, color, dash) {
+    line(site.path, color, 4, dash);
+    const lengths = site.path.slice(1).map(([x, y], index) => {
+      const [priorX, priorY] = site.path[index];
+      return Math.hypot(x - priorX, y - priorY);
+    });
+    const total = lengths.reduce((sum, length) => sum + length, 0);
+    for (let number = 1; number <= site.sections; number++) {
+      let remaining = total * number / (site.sections + 1);
+      let index = 0;
+      while (remaining > lengths[index]) remaining -= lengths[index++];
+      const [ax, ay] = site.path[index], [bx, by] = site.path[index + 1];
+      const fraction = remaining / lengths[index];
+      const point = { x: ax + (bx - ax) * fraction, y: ay + (by - ay) * fraction };
+      roomBox(point, 9, 9, colors.border, color);
+    }
+  }
+
+  function showDigSites() {
+    const showSecrets = field('show-secrets').checked;
+    const { sides, secrets } = displayedPlan.digs;
+    const sections = site => site.sections + (site.sections === 1 ? ' section to mine.' : ' sections to mine.');
+    const labels = sides.map(site => site.cell + ' · ' + site.name + '. ' + sections(site));
+    for (const bay of displayedPlan.frontBays) labels.push(bay.cell + ' → C3 · ' + bay.name + ' entrance seam.');
+    if (showSecrets) {
+      for (const secret of secrets) labels.push(secret.cells.join(' ↔ ') + ' · Secret shortcut. ' + sections(secret));
+    }
+    const items = labels.map(label => {
+      const item = document.createElement('li');
+      item.textContent = label;
+      return item;
+    });
+    field('dig-sites').replaceChildren(...items);
+    field('secret-key').hidden = !showSecrets;
+    field('rock-key').hidden = displayedPlan.rockScreens.length === 0;
+    drawMap(displayedPlan, showSecrets);
+  }
+
+  function refresh() {
+    const clears = field('clears').valueAsNumber;
+    const previous = Number(field('previous').value);
+    const change = Number(field('streak').value);
+    const expertRequested = field('expert').checked;
+    const { tier, automatic, start, cap, expert } = difficulty(clears, previous, change, expertRequested);
+    const mode = field('asset-mode').value;
+    const plan = generatePlan(field('seed').valueAsNumber, field('run').valueAsNumber, tier, mode,
+      field('front-bays').value, field('middle-mode').value, field('truck-pattern').value, field('burrow-width').value);
+    displayedPlan = plan;
+    const capNote = tiers[cap] + ' automatic cap from ' + clears + (clears === 1 ? ' relic extraction here.' : ' relic extractions here.');
+    let reason = start !== previous ? ' Difficulty was brought within the map’s cap.' : ' Your current tier holds.';
+    if (change === 1) reason = automatic === start ? ' You’re at the automatic cap.' : ' Three relic extractions raise the next map one tier.';
+    if (change === -1) reason = automatic === start ? ' Scout is the lowest tier.' : ' Two failed extractions lower the next map one tier.';
+    if (expertRequested) {
+      reason = expert ? ' Expert challenge selected for this run.' : ' Expert unlocks at six relic extractions on this map.';
+    }
+    field('applied-tier').textContent = tiers[tier] + ' · ' + plan.hazards.length + (plan.hazards.length === 1 ? ' hazard' : ' hazards');
+    field('replay').textContent = plan.replay;
+    field('tier-reason').textContent = capNote + reason;
+    const branches = plan.scoutThird ? 'three open branches, including the Scout path to B3.' :
+      'two open branches to B2 and B4.';
+    field('route-summary').textContent = 'The truck’s one door at A3 feeds a short shared hallway, then ' + branches + ' ' +
+      laneNames[plan.clearLane] + ' stays clear of added hazards. The three middle hallways connect at C, E and G, then rejoin at I3. ' +
+      'All dig sites are optional. ' +
+      'The relic is at ' + plan.relic.cell + '. Use the J2 ledge to return to H2.';
+    const variations = [];
+    variations.push('Truck split · ' + truckPatterns[plan.truckPattern] + '. Burrow entrance · ' + plan.throatProfile + '.');
+    if (plan.frontBays.length === 2) variations.push('This seed has both entrance dig bays.');
+    else if (plan.frontBays.length === 1) variations.push('This seed has a ' + plan.frontBays[0].name.toLowerCase() + ' entrance dig bay.');
+    else variations.push('This seed uses side and secret dig sites.');
+    variations.push('Staggers and solid rock screens in ' + plan.sections.join(', ') + '.');
+    if (plan.assetChanges.includes('seams')) variations.push('Entrance seam bends shift within their usual approach.');
+    if (mode === 'seams' && !plan.frontBays.length) variations.push('Choose an entrance bay to compare seam bends.');
+    if (plan.room) variations.push('A ' + plan.room.name.toLowerCase() + ' in ' + plan.room.cell + ' connects back to the hallway at both ends.');
+    if (plan.burrowRooms.length > 1) variations.push('The relic rotates among J2, I4, and J4.');
+    field('asset-summary').textContent = variations.join(' ');
+    const hazardRows = plan.hazards.map(hazard => {
+      const item = document.createElement('li');
+      item.textContent = hazard.cell + ' · ' + hazard.name + '. ' + hazard.detail;
+      return item;
+    });
+    field('hazards').replaceChildren(...hazardRows);
+    showDigSites();
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    refresh();
+  });
+  field('next').addEventListener('click', () => {
+    if (!form.reportValidity()) return;
+    const run = field('run');
+    run.value = run.valueAsNumber < Number(run.max) ? run.valueAsNumber + 1 : 1;
+    refresh();
+  });
+  field('show-secrets').addEventListener('change', showDigSites);
+  refresh();
+</script>
+</body>
+</html>
