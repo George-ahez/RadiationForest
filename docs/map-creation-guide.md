@@ -1,10 +1,10 @@
 # Radiation Forest map creation guide
 
-Start with a top-down preview. Use Switchback Excavation Maze (level 22) for route pacing and RF7 Abandoned Pump Works for reproducible seeds. The [underground map guide](underground-map-guide.md) has the measurements and scene catalog. The [map planner instructions](../.agents/skills/radiation-forest-map-planner/SKILL.md) and [RF7 seed planner](seed-planner.md) show how to reproduce and compare a layout.
+Start with a top-down preview. Use Switchback Excavation Maze for route pacing and RF7 Abandoned Pump Works for reproducible seeds. The [underground map guide](underground-map-guide.md) has the measurements and scene catalog. The [map planner instructions](../.agents/skills/radiation-forest-map-planner/SKILL.md) and [RF7 seed planner](seed-planner.md) show how to reproduce and compare a layout.
 
 The [Obsidian Caves brief](obsidian-cave-brief.md) shows how to lay out a bare cave, break long sightlines with one rock formation and test a two-door themed scene on the same seed. Use its top-down diagrams and capture steps when documenting a new map.
 
-Use Switchback Excavation Maze for route and gameplay decisions. Use the [Buried Supermarket Preview walkthrough](visual-style-guide.md#buried-supermarket-preview) for the finish. Record one focal object, one place where rock breaks through, and the route players can see around it. Carry those decisions into the build alongside the seed and theme.
+Use the [Buried Supermarket Preview walkthrough](visual-style-guide.md#buried-supermarket-preview) for the finish. Record one focal object, one place where rock breaks through, and the route players can see around it. Carry those decisions into the build alongside the seed and theme.
 
 ## 1. Plan the route before placing scenery
 
@@ -42,9 +42,8 @@ Show original and proposed plans with matching bounds and orientation. Mark the 
 
 ```text
 Plan [map and seed] for Radiation Forest. Read AGENTS.md, the underground map
-guide, the map creation guide and the level 25 visual reference in
-docs/visual-style-guide.md. Reuse the layout and scene catalog. Keep Level 25
-finish enabled and identify the landmark, rock break and visible rejoin.
+guide, and the map creation guide. Use the existing layout and scene catalog.
+Follow the Buried Supermarket Preview art direction in docs/visual-style-guide.md.
 
 Start with a top-down original and proposal on the same seed. Compare one
 change: [new obstacle, open cave chamber, or mineable side route]. Mark the

@@ -39,7 +39,7 @@ These are observations from one narrated Normal run. The cave geometry and tests
 
 ### Build the bare cave first
 
-Use the [level 25 finish](visual-style-guide.md#buried-supermarket-preview) from Buried Supermarket Preview. Start with open charcoal floor, restrained folds and a few big ledges or tilted planes framing a second sightline. In the supermarket study, let a fracture interrupt the trim and a broken ivory edge lead the eye toward the bypass. In Pump Works, use a cut pipe and exposed foundation. Compare these on the same seed with the side room off.
+Follow the [Buried Supermarket Preview style guide](visual-style-guide.md#buried-supermarket-preview). Start with open charcoal floor, restrained folds and a few big ledges or tilted planes framing a second sightline. In the supermarket study, let a fracture interrupt the trim and a broken ivory edge lead the eye toward the bypass. In Pump Works, use a cut pipe and exposed foundation. Compare these on the same seed with the side room off.
 
 **Shelter → split → crossover → two lanes → rejoin → open hall → screened bend → front burrows → high return → familiar lanes.**
 
@@ -99,4 +99,4 @@ Save reference images beside the previews and embed them in the map's brief. If 
 
 ### Reuse this prompt
 
-> Plan a Radiation Forest expedition for [theme] on Obsidian Caves, seed [number]. Show a top-down comparison before any Studio edits. Start with the bare cave and Level 25 finish. Use docs/visual-style-guide.md for the rock, light and surface treatment. Give me a clear ramp, two visible choices, a crossover behind a sight break, short straight runs, an open pillar hall with a walkable rim and early and middle outer digs. Preserve the sealed burrows, front entrance, high return and relic extraction. Show the outgoing and return routes, the standing Digger and the crawl routes after mining. Dress two fixed landmarks. Then compare one optional two-door scene on the same seed with all other settings fixed. Explain what decision it adds, where it rejoins, how a chase changes and what still needs a player-height test.
+> Plan a Radiation Forest expedition for [theme] on Obsidian Caves, seed [number]. Show a top-down comparison before any Studio edits. Start with the bare cave. Follow Buried Supermarket Preview for rock shapes, floor detail and lighting. Give me a clear ramp, two visible choices, a crossover behind a sight break, short straight runs, an open pillar hall with a walkable rim and early and middle outer digs. Preserve the sealed burrows, front entrance, high return and relic extraction. Show the outgoing and return routes, the standing Digger and the crawl routes after mining. Dress two fixed landmarks. Then compare one optional two-door scene on the same seed with all other settings fixed. Explain what decision it adds, where it rejoins, how a chase changes and what still needs a player-height test.

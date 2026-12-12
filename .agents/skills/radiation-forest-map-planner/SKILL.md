@@ -5,15 +5,9 @@ description: Preview and compare Radiation Forest underground map layouts, seeds
 
 # Plan a Radiation Forest map
 
-Read the repo's `AGENTS.md` and [underground map guide](../../../docs/underground-map-guide.md). Use the guide's Switchback Excavation Maze (level 22) layout, measurements, and scene catalog as the reference. Planning and comparisons are read-only in Studio. Run builds or change the place only when the user explicitly asks for implementation.
+Read the repo's `AGENTS.md` and [underground map guide](../../../docs/underground-map-guide.md). Use the guide's Switchback Excavation Maze layout, measurements, and scene catalog as the reference. Planning and comparisons are read-only in Studio. Run builds or change the place only when the user explicitly asks for implementation.
 
-## Apply the visual reference
-
-Read the [level 25 Studio views and settings](../../../docs/visual-style-guide.md#buried-supermarket-preview) before planning a new theme, scene or reskin. Use **Buried Supermarket Preview** for art and **Switchback Excavation Maze** for gameplay. Keep the Digger and expedition controls in playable maps. The preview itself is a monster-free art study.
-
-- Leave **Level 25 finish** enabled in the browser planners. For an art comparison, toggle only that setting. Keep the same seed, mode, layout, theme, seams, camera and route overlays. The toggle changes the drawing only.
-- In a scene proposal, identify the main landmark, where bedrock interrupts it and how players see the bypass or rejoin. Keep open ground around the choice. Transfer the proportions, rock treatment and light placement across themes. Keep store fixtures in the store theme.
-- For an approved build, fit the shallow-fold finish and subtle grain over flat collision. Keep holes open and test the chipped transition, small pickups and both approaches at player height. Compare lighting before adjusting haze or darkness.
+For visual design, follow the [Buried Supermarket Preview style guide](../../../docs/visual-style-guide.md#buried-supermarket-preview).
 
 ## Prepare the preview
 

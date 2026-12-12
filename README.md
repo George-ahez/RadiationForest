@@ -12,7 +12,7 @@ This catalog covers the maps and variants available in the selectors for the pub
 
 ## Seeded map planning
 
-The [collaborator handoff](docs/collaborator-handoff.md) links to the shared Studio place and setup steps. Start new layouts with the [map creation guide](docs/map-creation-guide.md) and [RF7 Pump Works planner](docs/seed-planner.md). Use [Buried Supermarket Preview, level 25](docs/visual-style-guide.md#buried-supermarket-preview) for the visual finish and Switchback Excavation Maze for gameplay. Both planners let you compare the finish on one seed. See the [draft 1171 handoff](docs/studio-draft-1171.md) for the earlier preview and lobby fast travel.
+The [collaborator handoff](docs/collaborator-handoff.md) links to the shared Studio place and setup steps. Start new layouts with the [map creation guide](docs/map-creation-guide.md) and [RF7 Pump Works planner](docs/seed-planner.md). Use [Buried Supermarket Preview](docs/visual-style-guide.md#buried-supermarket-preview) for the visual finish and Switchback Excavation Maze for gameplay. See the [draft 1171 handoff](docs/studio-draft-1171.md) for the earlier preview and lobby fast travel.
 
 Use the [Obsidian Caves design brief and seed 4 diagrams](docs/obsidian-cave-brief.md) as a worked example for shaping routes and fitting themed scenes into a bare cave.
 

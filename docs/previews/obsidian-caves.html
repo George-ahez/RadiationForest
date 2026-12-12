@@ -84,13 +84,6 @@ footer{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-si
   .lab{display:none}
   #seed{width:7.5em}
 }
-    .finish-row { display:flex; flex-wrap:wrap; gap:6px 20px; align-items:center; margin-top:8px }
-    .finish-notes { font-size:.88rem; padding:10px 16px; border-top:1px solid #415058; color:#cbd5db; background:#162126 }
-    .finish-notes summary { cursor:pointer; font-weight:600; color:#f2dfb9 }
-    .finish-notes p { margin:8px 0 0; line-height:1.48; max-width:92ch }
-    .finish-notes a { color:#a9e6db; text-decoration:underline }
-    .finish-notes .samples { display:inline-flex; gap:4px; margin-right:8px; vertical-align:middle }
-    .finish-notes i { width:16px; height:16px; border:1px solid #ffffff40; border-radius:4px }
 </style>
 </head>
 <body>
@@ -119,17 +112,9 @@ footer{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-si
       </div>
       <div class="row">
         <label title="Available in Full concept"><input type="checkbox" id="annex">Side room</label>
-        <label title="Switch off to compare the original schematic"><input type="checkbox" id="level25" checked>Level 25 finish</label>
         <span id="map-id"></span>
       </div>
     </div>
-    <details class="finish-notes">
-      <summary>Build notes · Buried Supermarket Preview</summary>
-      <p><span class="samples" aria-hidden="true"><i style="background:#36383c"></i><i style="background:#696c71"></i><i style="background:#cfbe9d"></i><i style="background:#8e2e26"></i><i style="background:#51708d"></i></span>Level 25 sets the finish. Use chunky Roblox shapes, broad broken rock planes and clean mid-poly props. Put fine detail on one landmark and nearby pickups.</p>
-      <p id="scene-note"></p>
-      <p>Keep TunnelFloorStyle level under continuous shallow folds. Use faint rock grain at 12% opacity and 14 studs per repeat. Keep shafts clear. Check the tile edge, pickups and bypass at player height under slim hanging lights before grading darkness.</p>
-      <p>The finish switch only restyles the drawing. Keep the same seed and routes for comparison. <a href="https://github.com/George-ahez/RadiationForest/blob/main/docs/visual-style-guide.md#buried-supermarket-preview" target="_blank" rel="noopener">Studio views and material settings ↗</a></p>
-    </details>
     <p id="caption" aria-live="polite"></p>
     <p id="mobile">Scroll across the plan to follow the route.</p>
     <div class="map-scroll" tabindex="0" aria-label="Scrollable cave plan">
@@ -168,17 +153,10 @@ const state = {
   seed: Number.isInteger(initial) && initial > 0 && initial <= 4294967295 ? initial : 4,
   plan: 'full', view:'out', theme:'cave', annex:false, mined:false, loot:true, origin:'Fork', eye:null
 };
-const schematic = {
+const ink = {
   ground:'#0e151c', floor:'#334551', outline:'#617989', route:'#82efc6', alternate:'#96b9cb',
   dig:'#ffbd72', predator:'#ff958e', crawl:'#f3b2ff', drop:'#ffdc88', pit:'#fe9980',
   loot:'#fff0ba', light:'#ace6ff', rock:'#202e39', text:'#eff6fa', muted:'#b1c6d4'
-};
-const bedrock = {...schematic, ground:'#15181d', floor:'#4b4c4e', outline:'#868b94', rock:'#36383c'};
-let ink = schematic;
-const sceneNotes = {
-  cave: 'Bare cave · Leave open ground around a broken shelf or pillar. Use a few overlapping ledges to separate the short route from a second path that rejoins it.',
-  market: 'Supermarket · Break a faded red stripe beside a slate-blue double-lid freezer. End the ivory tile in chips against charcoal rock. In the checkout bay, leave a bright aisle and a cooler bypass around the fracture.',
-  pump: 'Pump Works · Let a fracture interrupt a steel plinth and a pipe. Use one valve or pump as a landmark, with the same open routes on each side.'
 };
 const themes = {
   cave: ['Fractured shelf','Pillar hall','Echo chamber'],
@@ -421,20 +399,6 @@ function trace(points,color,dashes=[],direction=true,weight=3) {
   if(direction)arrow(points,color);
 }
 function facet(points,i) {
-  if(ink===bedrock){
-    // Two broad cuts inside the existing silhouette. Keep the sightline mask untouched.
-    const xs=points.map(p=>p[0]), ys=points.map(p=>p[1]);
-    const l=Math.min(...xs), r=Math.max(...xs), t=Math.min(...ys), b=Math.max(...ys);
-    const middle=l+(r-l)*(i%2 ? .37 : .63);
-    ctx.save();
-    polygon(ctx,points,ink.rock);
-    ctx.clip();
-    polygon(ctx,[[l,t],[r,t],[middle,t+(b-t)*.42],[l,b]],'#62666e');
-    polygon(ctx,[[middle,b],[r,t],[r,b]],'#282b31');
-    ctx.restore();
-    polygon(ctx,points,null,'#98a0ab',.48);
-    return;
-  }
   polygon(ctx,points,ink.rock,'#7891a0',.62);
   const center=points.reduce(([a,b],[x,y])=>[a+x/points.length,b+y/points.length],[0,0]);
   for(let j=0;j<points.length;j++) {
@@ -462,37 +426,6 @@ function drawSlot(slot) {
   if(theme==='cave'){
     facet(slot.box,1);
     path(ctx,[[x+2,y+height-3],[x+width*.55,y+height-5],[x+width-2,y+height-3]],'#95abb8',.7);
-  }else if(ink===bedrock){
-    ctx.save();
-    polygon(ctx,slot.box,ink.rock,'#c8bba4',.7);
-    ctx.clip();
-    if(theme==='market'){
-      // Interrupted four-stud tile edge, with fixtures confined to the scene footprint.
-      for(let col=0;col<width/4;col++){
-        const depth=height-[1,3,0,2,1][col%5];
-        for(let row=0;row<depth;row+=4){
-          ctx.fillStyle=(col+row/4)%2?'#c0b49a':'#c8baa2';
-          ctx.fillRect(x+4*col,y+row,3.85,Math.min(3.85,depth-row));
-        }
-      }
-      if(slot.name===0){
-        polygon(ctx,box(x+3,y+1,19,7,1),'#51708d');
-        for(const a of [4,13])polygon(ctx,box(x+a,y+2,8,4,.45),'#efe2c5');
-      }else if(slot.name===1){
-        for(const a of [4,19]){
-          polygon(ctx,box(x+a,y+2,11,5,.8),'#8e2e26');
-          polygon(ctx,box(x+a+2,y+2.4,3,2.4,.25),'#2d2f32');
-        }
-      }else{
-        for(const a of [4,13,22])polygon(ctx,box(x+a,y+2,6,6,.5),'#8c603d');
-      }
-    }else{
-      polygon(ctx,box(x+1,y+1,width-2,height-3,1.4),'#51708d');
-      path(ctx,[[x+2,y+4],[x+width*.65,y+4],[x+width-4,y+height-4]],'#cf9d62',1.6);
-      dot([x+width*.4,y+height*.46],3,'#2d2f32','#e4d5b8',.6);
-    }
-    polygon(ctx,[[x+width*.7,y],[x+width*.89,y+height*.43],[x+width*.96,y]],'#36383c');
-    ctx.restore();
   }else if(theme==='market'){
     polygon(ctx,slot.box,'#84544a','#ffbf9d',.65);
     const count=slot.name===0?2:4;
@@ -592,8 +525,6 @@ function drawRoutes(p){
   }
 }
 function paint() {
-  ink=el('level25').checked ? bedrock : schematic;
-  el('scene-note').textContent=sceneNotes[state.theme];
   const p=plan, full=p.full;
   const width=full?566:324, height=full?238:180;
   const zoom=1200/width;
@@ -757,7 +688,6 @@ for(const button of document.querySelectorAll('[data-plan]')){
 for(const button of document.querySelectorAll('[data-view]')){
   button.onclick=()=>{state.view=button.dataset.view;explain();paint()};
 }
-el('level25').onchange=paint;
 el('theme').onchange=e=>{state.theme=e.target.value;update()};
 el('annex').onchange=e=>{state.annex=e.target.checked;state.eye=null;update()};
 el('mined').onchange=e=>{state.mined=e.target.checked;state.eye=null;update()};

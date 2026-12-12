@@ -2,21 +2,13 @@
 
 Open [the Abandoned Pump Works planner](previews/radiation-forest-seed-planner.html) by downloading the HTML or opening the local file from a clone. The RF7 preview runs in a browser with JavaScript enabled. It draws the cave layout, buried facility remnants, optional excavation, and animal rescue cages. Switch between **Casual** and **Horror** on the same replay.
 
-## Compare the finish on the same seed
-
-Both planners start with **Level 25 finish** checked. Expand **Build notes · Buried Supermarket Preview** for the selected theme, its landmarks and the [Studio comparison views](visual-style-guide.md#buried-supermarket-preview). The drawings and notes work offline. The link to GitHub needs a connection.
-
-1. In Obsidian, set seed **4**, **Full concept**, **Supermarket**, with **Side room** off. Look at the freezer and checkout footprints. Switch **Level 25 finish** off and back on. Compare the bedrock shapes, tile edge and fixtures. Try **Bare cave** to check the same open space without venue dressing.
-2. In Pump Works, keep **RF7-4-1-Scout**. Toggle the finish to see the broken foundations and pipes using the same landmark positions. Compare Casual and Horror separately with the finish fixed.
-3. Record the finish with the seed and theme for screenshots. It is a drawing setting, independent of the replay ID, difficulty, routes, hazard placement, digging and sightline mask. The colors are simplified for legibility. Verify floor relief, lighting and pickup visibility in Studio.
-
 ## Try the Obsidian Caves study
 
 Open the [Obsidian Caves planner](previews/obsidian-caves.html) or use the link above the Pump Works map. Both HTML files run offline. Keep them together for the links between them. Obsidian uses the base seed only. Its **Next seed** increments that number. Pump Works keeps its existing run and tier rules.
 
 Start on seed 4. In **Sightlines**, select **Fork approach** and switch between **Original** and **Fork test**. Then choose **Full concept** and **Outbound**. Switch **Scene dressing** with **Side room** off to compare footprints. Turn the room on to test one new loop. The [reusable cave brief](obsidian-cave-brief.md) covers the design, evidence and Studio checks.
 
-Use Switchback Excavation Maze (level 22) as the default Digger and HUD setup when a cave study becomes a playable expedition. Reuse the rig and chase controller with patrol points that fit the new layout. In Studio, verify the full underground equipment HUD and confirm the legacy flashlight control and EU fuel readout stay hidden. New cave runs use the no-fuel setting.
+Use Switchback Excavation Maze as the default Digger and HUD setup when a cave study becomes a playable expedition. Reuse the rig and chase controller with patrol points that fit the new layout. In Studio, verify the full underground equipment HUD and confirm the legacy flashlight control and EU fuel readout stay hidden. New cave runs use the no-fuel setting.
 
 ## Reproduce the Scout baseline
 

@@ -1,10 +1,10 @@
 # Radiation Forest underground map guide
 
-Use **Switchback Excavation Maze (level 22)** as the reference for pacing and route choice. Preserve it when creating a new map. Build future maps from four pieces of information: the route layout, compatible scene and obstacle slots, the theme, and a seed. Switchback already uses these ideas in its Luau builders. The reusable catalog and seed controls proposed below are a plan for future work.
+Use **Switchback Excavation Maze** as the reference for pacing and route choice. Preserve it when creating a new map. Build future maps from four pieces of information: the route layout, compatible scene and obstacle slots, the theme, and a seed. Switchback already uses these ideas in its Luau builders. The reusable catalog and seed controls proposed below are a plan for future work.
 
 For a worked example of those rules, open the [Obsidian Caves study](obsidian-cave-brief.md). It compares the first fork on seed 4 and shows how themed scenes fit within the same cave.
 
-Use [Buried Supermarket Preview (level 25)](visual-style-guide.md#buried-supermarket-preview) for the visual treatment. First choose a route and landmark. Then use broad fractured rock, a continuous shallow-fold floor over level collision, and restrained lighting to make that choice visible at player height.
+Use [Buried Supermarket Preview](visual-style-guide.md#buried-supermarket-preview) for the visual treatment. First choose a route and landmark. Then use broad fractured rock, a continuous shallow-fold floor over level collision, and restrained lighting to make that choice visible at player height.
 
 ## The Switchback layout
 
@@ -54,7 +54,7 @@ These are catalog entries to extract or wrap over time. Some already have reusab
 | Piece | Best use | Placement rules |
 | --- | --- | --- |
 | Ruined storefront and office | Early orientation or a quiet room off a loop | Keep the entrance visible and the route back into the maze open. |
-| Checkout bay | Open pocket between denser turns | Level 25 pairs two registers and a double-lid freezer with a chipped tile edge. Split the direct aisle and rock bypass with one ledge. Keep their entrances and rejoin clear when rotating or mirroring. |
+| Checkout bay | Open pocket between denser turns | Buried Supermarket Preview pairs two registers and a double-lid freezer with a chipped tile edge. Split the direct aisle and rock bypass with one ledge. Keep their entrances and rejoin clear when rotating or mirroring. |
 | Cold storage | A side room with cover and freezer hiding | Give each door or prompt room to work. Keep a usable route through the room. |
 | Ceiling-height 90-degree wall, offset ridge, diagonal crosscut | Break a sightline or create a route choice | Use selectively. Preserve either a straight lane nearby or a branch with a rejoin. Check the top and sides for climb-around or excavation bypasses. |
 | Crawl collapse | Short pinch point and chase decision | Place it on a route with a standing bypass, or pair it with two tested Digger emergence pockets if the Digger cannot fit. Check both approach prompts while walking and sprinting. |
@@ -86,7 +86,7 @@ Before rendering art, check that every required room is reachable with all minea
 ```text
 Base layout and revision: Switchback-style, new map
 Theme: [plain cave or named setting]
-Finish: Buried Supermarket Preview (25) · [landmark, rock break, visible rejoin]
+Visual reference: Buried Supermarket Preview · [landmark, rock break, visible rejoin]
 Early landmark: [scene and where players first see it]
 Middle: [two routes, a connecting corridor, and one open pocket]
 Feature scenes: [pick one or two from the catalog]

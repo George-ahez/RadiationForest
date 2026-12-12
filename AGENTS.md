@@ -1,6 +1,6 @@
 # Radiation Forest project preferences
 
-- Use [Buried Supermarket Preview, level 25](docs/visual-style-guide.md#buried-supermarket-preview) as the visual baseline for new cave scenes and reskins. Read the player-height references before building. Keep chunky Roblox proportions, clean mid-poly fixtures, broad fractured bedrock and a continuous shallow-fold finish with faint grain above level collision. Show how rock interrupts one landmark and frames a route. Keep each theme's identity and existing maps intact. Switchback Excavation Maze remains the gameplay reference.
+- Use [Buried Supermarket Preview](docs/visual-style-guide.md#buried-supermarket-preview) as the visual baseline for new cave scenes and reskins. Read the player-height references before building. Keep chunky Roblox proportions, clean mid-poly fixtures, broad fractured bedrock and a continuous shallow-fold finish with faint grain above level collision. Show how rock interrupts one landmark and frames a route. Keep each theme's identity and existing maps intact. Switchback Excavation Maze remains the gameplay reference.
 
 - Use `Survival_Beta_Service_District_Hills.rbxlx` as the source for the approved dark rock. The exposed ridge is saved Roblox Terrain with `Enum.Material.Rock`, color RGB (102, 108, 111), and `MaterialService.Use2022Materials` disabled. The Buried Supermarket tunnel reuses cells sampled from the east ridge and Roblox's official pre-2022 Terrain Rock maps (color `7546659890`, normal `7546660701`, roughness `7547643804`). Its `HillsBetaLegacyTerrainRock` material override is scoped to the supermarket run. Reuse or sample the actual ridge cells for a match. Avoid substituting the 2022 Rock material, generic noise, or tiled wedge panels. Check the material setting and lighting in the destination before claiming a visual match.
 - Keep the Hills Beta grass muted and patchy, with the visual grain coming from the terrain material. Add grass blades separately where requested.
@@ -11,7 +11,7 @@
 
 ## Cave expedition defaults
 
-- Use Switchback Excavation Maze (level 22) as the gameplay baseline for new cave expeditions. Reuse its Digger rig and pursuit controller, including pre-relic roaming and aisle searches. Set the patrol waypoints and pursuit bounds for the new geometry.
+- Use Switchback Excavation Maze as the gameplay baseline for new cave expeditions. Reuse its Digger rig and pursuit controller, including pre-relic roaming and aisle searches. Set the patrol waypoints and pursuit bounds for the new geometry.
 - Use the full Switchback expedition HUD and controls. Verify the bag slots, pickaxe, headlamp, supported Bright control, stamina, sprint, objective and the vending close button in a running game. Keep the legacy standalone flashlight and EU fuel HUD out of new cave expeditions. Use the no-fuel setting for new cave expeditions.
 
 ## Publishing Radiation Forest
