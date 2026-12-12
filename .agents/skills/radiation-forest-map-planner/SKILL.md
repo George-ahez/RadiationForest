@@ -17,6 +17,8 @@ For Pump Works, open the [RF7 builder](../../../docs/previews/radiation-forest-s
 
 For Obsidian Caves and new cave-based themes, use the [seed 4 design brief and diagrams](../../../docs/obsidian-cave-brief.md) and the [Obsidian planner](../../../docs/previews/obsidian-caves.html). Compare the bare cave and one change on the same seed. Use a common viewpoint and scale for screenshots. Show when a scene changes the route, and carry forward the capture settings so collaborators can reproduce the comparison.
 
+When a preview is approved for implementation, use [the cave expedition defaults](../../../AGENTS.md#cave-expedition-defaults). Carry forward Switchback Excavation Maze's Digger and full expedition HUD. Treat patrol routes as part of the layout. Include a launch check for the bag, equipment buttons, objective, and no-fuel presentation before calling the build ready.
+
 ## Check the decision
 
 - Follow connections from the excavator to the required rooms and back. Check that optional plugs can stay sealed, loop rejoins offer a choice, and hazards have a viable approach or bypass. Keep the early approach safe with a real choice and some straight stretches. Use denser loops and breathing rooms in the middle, with optional excavation on the early and middle outskirts.

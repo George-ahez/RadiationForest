@@ -8,6 +8,8 @@ Open the [Obsidian Caves planner](previews/obsidian-caves.html) or use the link 
 
 Start on seed 4. In **Sightlines**, select **Fork approach** and switch between **Original** and **Fork test**. Then choose **Full concept** and **Outbound**. Switch **Scene dressing** with **Side room** off to compare footprints. Turn the room on to test one new loop. The [reusable cave brief](obsidian-cave-brief.md) covers the design, evidence and Studio checks.
 
+Use Switchback Excavation Maze (level 22) as the default Digger and HUD setup when a cave study becomes a playable expedition. Reuse the rig and chase controller with patrol points that fit the new layout. In Studio, verify the full underground equipment HUD and confirm the legacy flashlight control and EU fuel readout stay hidden. New cave runs use the no-fuel setting.
+
 ## Reproduce the Scout baseline
 
 Set **Relic extractions on this map** to `0`, **Current automatic tier** to **Scout**, and **Recent results** to **No qualifying streak**. Leave **Expert challenge** off. Set **Base seed** to `4` and **Run number** to `1`. Use **Base layout** for asset variation, **Seed decides** for dig bays, staggered sections and truck routes, and **Default for tier** for burrow width. Click **Apply settings**. Use **Next seed** to advance the run number while keeping base seed `4`.

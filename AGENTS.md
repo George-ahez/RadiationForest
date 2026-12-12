@@ -7,6 +7,11 @@
 - For new underground maps and reskins, start with [the underground map guide](docs/underground-map-guide.md). Use the Switchback layout, scene catalog and seed examples to plan routes and test reuse.
 - For work from a fresh Codex chat or another account, follow the [collaborator handoff](docs/collaborator-handoff.md). Confirm the shared Roblox Studio place before applying changes.
 
+## Cave expedition defaults
+
+- Use Switchback Excavation Maze (level 22) as the gameplay baseline for new cave expeditions. Reuse its Digger rig and pursuit controller, including pre-relic roaming and aisle searches. Set the patrol waypoints and pursuit bounds for the new geometry.
+- Use the full Switchback expedition HUD and controls. Verify the bag slots, pickaxe, headlamp, supported Bright control, stamina, sprint, objective and the vending close button in a running game. Keep the legacy standalone flashlight and EU fuel HUD out of new cave expeditions. Use the no-fuel setting for new cave expeditions.
+
 ## Publishing Radiation Forest
 
 1. When asked to publish, use `list_roblox_studios` to confirm Radiation Forest (place `128517635229608`) is in Edit mode. Stop any agent-started playtest. Save only if the requested changes need saving.
