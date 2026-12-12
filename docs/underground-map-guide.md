@@ -2,6 +2,8 @@
 
 Use **Switchback Excavation Maze (level 22)** as the reference for pacing and route choice. Preserve it when creating a new map. Build future maps from four pieces of information: the route layout, compatible scene and obstacle slots, the theme, and a seed. Switchback already uses these ideas in its Luau builders. The reusable catalog and seed controls proposed below are a plan for future work.
 
+For a worked example of those rules, open the [Obsidian Caves study](obsidian-cave-brief.md). It compares the first fork on seed 4 and shows how themed scenes fit within the same cave.
+
 ## The Switchback layout
 
 | Zone | Role | What can vary |

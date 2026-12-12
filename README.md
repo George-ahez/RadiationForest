@@ -14,6 +14,8 @@ This catalog covers the maps and variants available in the selectors for the pub
 
 The [collaborator handoff](docs/collaborator-handoff.md) links to the shared Studio place and setup steps. Start new layouts with the [map creation guide](docs/map-creation-guide.md) and [RF7 Pump Works planner](docs/seed-planner.md). Use the [visual style and prompt guide](docs/visual-style-guide.md) to build new scenes and props. See the [Studio draft handoff](docs/studio-draft-1171.md) for the Buried Supermarket Preview and lobby fast travel.
 
+Use the [Obsidian Caves design brief and seed 4 diagrams](docs/obsidian-cave-brief.md) as a worked example for shaping routes and fitting themed scenes into a bare cave.
+
 ## Expedition
 
 ### Toxic Forest

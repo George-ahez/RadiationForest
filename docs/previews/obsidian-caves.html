@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Obsidian Caves · Radiation Forest</title>
+<style>
+:root {
+  color-scheme:dark;
+  --paper:#10161c; --panel:#171f28; --line:#303e49; --milk:#edf4f6;
+  --sub:#a7bac6; --mint:#7de5c0; --gold:#ffce83; --hint:#90caff;
+  font:16px/1.5 'Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--milk)}
+main{max-width:1480px;margin:auto;padding:22px clamp(14px,3.6vw,54px) 48px}
+nav,header,.toolbar,.row,.keys,.seg,.pair,.actions{display:flex;align-items:center;flex-wrap:wrap}
+nav,header,.toolbar{justify-content:space-between;gap:12px}
+nav{border-bottom:1px solid var(--line);padding-bottom:15px;font-size:.9rem;color:var(--sub)}
+nav strong{color:var(--milk);font-weight:650}
+.brand{display:inline-flex;align-items:center;gap:10px}
+.brand:before{content:"";display:block;width:19px;height:20px;background:var(--mint);clip-path:polygon(0 87%,23% 16%,47% 16%,25% 87%,45% 87%,68% 16%,94% 16%,71% 100%,0 100%)}
+a{color:var(--sub);text-decoration:none}
+a:hover{color:var(--mint);text-decoration:underline}
+header{padding:20px 0}
+h1,h2,p,fieldset{margin:0}
+h1{font-weight:620;letter-spacing:-.046em;font-size:clamp(2rem,4vw,2.8rem);line-height:1.16}
+h2{font-size:1.05rem;letter-spacing:-.018em;font-weight:630}
+p{color:var(--sub);font-size:.95rem}
+header p{margin-top:4px}
+input,button,select{font:inherit;font-size:.9rem;color:inherit;background:var(--paper);border:1px solid #475763;border-radius:7px;max-width:100%;min-height:39px;padding:6px 12px}
+button,select,label:has([type=checkbox]){cursor:pointer}
+button{font-weight:600}
+button:hover,select:hover{border-color:var(--sub);background:#202e38}
+:focus-visible{outline:3px solid var(--hint);outline-offset:3px}
+#seed{width:8.4em;font-family:Consolas,monospace}
+#seed-form{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+label,.lab{font-size:.85rem;color:var(--sub);font-weight:550}
+#seed-form button[type=submit]{background:var(--mint);color:#0b2323;border-color:var(--mint)}
+.seg{gap:4px;border:1px solid var(--line);background:#10161c;border-radius:9px;padding:3px}
+.seg button{color:var(--sub);border:1px solid transparent;min-height:34px;background:transparent;padding:6px 12px}
+.seg button:hover{color:var(--milk)}
+.seg button[aria-pressed=true]{background:#2a3c46;color:#f4fbff;border-color:#415665}
+#layouts button[aria-pressed=true]{color:var(--mint);background:#213d39;border-color:#31675a}
+.pair,.actions{gap:10px}
+.toolbar{padding:13px 16px}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.row{gap:14px}
+.row label{display:inline-flex;gap:7px;align-items:center;min-height:38px}
+input[type=checkbox]{margin:0;accent-color:var(--mint);width:16px;height:16px;min-height:auto}
+.map-scroll{overflow:auto;background:#0d141b;border-block:1px solid var(--line);position:relative}
+canvas{display:block;width:100%;min-width:830px;height:auto}
+canvas.probe{cursor:crosshair}
+.keys{gap:8px 19px;padding:10px 16px;color:#c5d2db;font-size:.82rem;border-top:1px solid var(--line)}
+.keys span{display:flex;align-items:center;gap:7px}
+.keys i{display:block;width:20px;height:0;border-top:3px solid var(--key)}
+.keys i.dash{border-top-style:dashed}
+.keys i.dot{border:2px solid var(--key);border-radius:50%;width:10px;height:10px}
+.keys i.patch{height:11px;width:15px;border:1.5px solid var(--key);background:color-mix(in srgb,var(--key) 20%,transparent)}
+#details{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;margin-top:18px}
+#details section{padding:0 22px;border-left:1px solid var(--line)}
+#details section:first-child{padding-left:0;border:0}
+#details p{margin-top:5px;font-size:.9rem}
+#caption{font-size:.9rem;color:#c8d7df;margin:0 16px 13px}
+#context{padding:10px 16px;border-top:1px solid var(--line);background:#14232b}
+#context p{color:#c3d9e6;font-size:.88rem}
+#context[hidden]{display:none}
+footer{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:.83rem;color:var(--sub)}
+#map-id{font: .85rem Consolas,monospace;color:var(--gold)}
+#mobile{display:none}
+@media(max-width:900px){
+  #details{grid-template-columns:1fr;gap:17px}
+  #details section{padding:0;border:0}
+  #mobile{display:block;margin:0 16px 9px;font-size:.8rem}
+  #seed-form{gap:6px}
+  button,select,input,.seg button{min-height:44px}
+  .seg button{padding:6px 9px}
+  .toolbar{padding:10px 12px;gap:9px}
+  .seg,.pair{gap:3px}
+  .pair{column-gap:8px}
+  header{padding:16px 0}
+  #layouts,#views{flex:1 1 100%}
+  .seg button{flex:1}
+  .lab{display:none}
+  #seed{width:7.5em}
+}
+</style>
+</head>
+<body>
+<main>
+  <nav>
+    <span class="brand"><strong>Radiation Forest</strong> / Expedition planner</span>
+    <a id="pump-link" href="radiation-forest-seed-planner.html">Pump Works ↗</a>
+  </nav>
+  <header>
+    <div><h1>Obsidian Caves</h1><p>Follow the relic route, then find your way back to the excavator.</p></div>
+    <form id="seed-form">
+      <label for="seed">Seed</label><input id="seed" type="number" value="4" min="1" max="4294967295" required step="1">
+      <button type="submit">Apply</button><button type="button" id="next">Next seed</button>
+    </form>
+  </header>
+  <div class="sheet">
+    <div class="toolbar">
+      <div class="pair"><span class="lab">Layout</span>
+        <div class="seg" id="layouts" role="group" aria-label="Layout comparison">
+          <button data-plan="original">Original</button><button data-plan="fork">Fork test</button><button data-plan="full" aria-pressed="true">Full concept</button>
+        </div>
+      </div>
+      <div class="pair">
+        <label for="theme">Scene dressing</label>
+        <select id="theme"><option value="cave">Bare cave</option><option value="market">Supermarket</option><option value="pump">Pump Works</option></select>
+      </div>
+      <div class="row">
+        <label title="Available in Full concept"><input type="checkbox" id="annex">Side room</label>
+        <span id="map-id"></span>
+      </div>
+    </div>
+    <p id="caption" aria-live="polite"></p>
+    <p id="mobile">Scroll across the plan to follow the route.</p>
+    <div class="map-scroll" tabindex="0" aria-label="Scrollable cave plan">
+      <canvas id="cave-map" width="2400" height="980" role="img" aria-describedby="caption choice change tests"></canvas>
+    </div>
+    <div class="toolbar">
+      <div class="seg" id="views" role="group" aria-label="Route overlay">
+        <button data-view="out" aria-pressed="true">Outbound</button><button data-view="back">Return</button><button data-view="digger">Digger</button><button data-view="sight">Sightlines</button><button data-view="floor">Floor</button>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="mined">Open digs</label>
+        <label><input type="checkbox" id="loot" checked>Loot</label>
+      </div>
+    </div>
+    <div id="context" hidden class="toolbar">
+      <div class="pair"><label for="origin">View from</label><select id="origin"></select></div>
+      <p id="sight-hint" aria-live="polite"></p>
+    </div>
+    <div class="keys" id="legend" aria-label="Map legend"></div>
+  </div>
+  <div id="details">
+    <section><h2>Player choice</h2><p id="choice"></p></section>
+    <section><h2>Route change</h2><p id="change"></p></section>
+    <section><h2>Studio checks</h2><p id="tests"></p></section>
+  </div>
+  <footer>Planning study · Seed 4 uses the saved Obsidian route sketch. Other seeds are prototype variations. All passage widths, ledges and Digger paths need a Studio playtest.</footer>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const canvas = el('cave-map');
+const ctx = canvas.getContext('2d');
+const params = new URLSearchParams(location.search);
+const initial = Number(params.get('seed'));
+const state = {
+  seed: Number.isInteger(initial) && initial > 0 && initial <= 4294967295 ? initial : 4,
+  plan: 'full', view:'out', theme:'cave', annex:false, mined:false, loot:true, origin:'Fork', eye:null
+};
+const ink = {
+  ground:'#0e151c', floor:'#334551', outline:'#617989', route:'#82efc6', alternate:'#96b9cb',
+  dig:'#ffbd72', predator:'#ff958e', crawl:'#f3b2ff', drop:'#ffdc88', pit:'#fe9980',
+  loot:'#fff0ba', light:'#ace6ff', rock:'#202e39', text:'#eff6fa', muted:'#b1c6d4'
+};
+const themes = {
+  cave: ['Fractured shelf','Pillar hall','Echo chamber'],
+  market: ['Freezer bank','Checkout bay','Stockroom'],
+  pump: ['Valve alcove','Pump gallery','Filter room']
+};
+// Identical seed mixing to RF7. Each variation uses its own salt and a fixed run.
+function randomGenerator(seed, run) {
+  let state = (seed ^ Math.imul(run, 0x9e3779b1)) >>> 0;
+  return function random() {
+    state = (state + 0x6d2b79f5) | 0;
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed);
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function box(x,y,w,h,cut=0) {
+  return [[x+cut,y],[x+w-cut,y],[x+w,y+cut],[x+w,y+h-cut],[x+w-cut,y+h],[x+cut,y+h],[x,y+h-cut],[x,y+cut]];
+}
+function boulder(x,y,w,h) {
+  return [[x-.84*w,y-.64*h],[x-.15*w,y-h],[x+.72*w,y-.78*h],[x+w,y-.16*h],
+    [x+.78*w,y+.73*h],[x+.06*w,y+h],[x-.91*w,y+.61*h],[x-w,y-.04*h]];
+}
+// Plan coordinates use positive distance from home along world -X. Flip Z at display time.
+function cavePlan(seed,layout,theme=state.theme,addRoom=state.annex) {
+  const full = layout === 'full';
+  const forkTest = layout !== 'original';
+  const annex=full && addRoom;
+  const rockRoll = randomGenerator(seed ^ 0xc04a1,1);
+  const lootRoll = randomGenerator(seed ^ 0x2d53e,1);
+  const relicRoll = randomGenerator(seed ^ 0x5fe274bd,1);
+  const shift = seed === 4 ? 0 : Math.floor(rockRoll()*7)-3;
+  const home=[0,0], split=[39,0], fork=[69,0], merge=[177,5];
+  const hub=[444,4], ledge=[444,43], threshold=[409,4];
+  const rooms=[[444,-34],[482,4],ledge];
+  const relic=full ? rooms[Math.floor(relicRoll()*3)] : [245,-3];
+  const ramp = [home,split];
+  const upper = forkTest ? [split,[48,-16],[61,-18],[73,-11]] : [split,fork];
+  const lower = forkTest ? [split,[48,17],[61,19],[73,12]] : [split,fork];
+  const shelf=[[89,-22],[106,-27],[130,-28],[153,-17],[166,-14],merge];
+  const collapse=[[88,23],[105,40],[129,39],[151,19],merge];
+  const common = [...ramp,...upper.slice(1),...shelf];
+  const second = [...lower,...collapse];
+  const pockets = [
+    [[-24,-21],[9,-24],[20,-19],[26,-9],[37,-10],[48,-28],[66,-33],[76,-29],[91,-45],[119,-52],[143,-42],[157,-31],[172,-33],[188,-23],[191,0],[188,26],[171,32],[151,43],[147,60],[131,68],[107,66],[92,54],[85,42],[65,31],[45,28],[35,11],[23,11],[16,22],[-15,24],[-28,15],[-31,-8]],
+  ];
+  const solids=[[[82,-3],[92,-10],[114,-11],[133,-14],[142,-7],[140,4],[130,11],[118,12],[111,23],[100,24],[96,15],[84,12]],
+    boulder(156+shift,0,7,11)];
+  if(forkTest)solids.push([[49,-4],[53,-8],[59,-7],[63,-3],[61,7],[55,10],[50,6]]);
+  const galleries=[],digs=[],pits=[],routes=[],patrol=[],labels=[],tags=[];
+  if(forkTest)routes.push([[73,-11],[73,12]]);
+  const origins = {Fork:split,'Shelf bend':[88,-22],Rejoin:merge};
+  const trench = [[127,45],[142,45],[143,56],[140,59],[128,59],[127,55]];
+  const slots=[{box:box(97,-45,26,11,2),name:0}];
+  const loot=[[83,24],[114,54],[141,-23],[169,16]];
+  const activeLoot=[loot[Math.floor(lootRoll()*2)],loot[2+Math.floor(lootRoll()*2)]];
+  let main,other,homeward,drop=[];
+  if (!full) {
+    pockets.push([[169,-24],[187,-34],[211,-44],[235,-37],[254,-30],[267,-11],[264,15],[251,27],[232,32],[214,51],[191,53],[180,40],[168,22]]);
+    solids.push([[208,-44],[229,-47],[216,-3],[207,-6]],[[202,7],[212,10],[206,29],[195,29]]);
+    main=[merge,[190.2,37.7],[205.4,42.5],[229,16],relic];
+    other=[];
+    digs.push({path:[merge,[202.4,-.4],[217.6,4.4],relic],plugs:[[210,2]],name:'Rear seam'});
+    homeward=[...main].reverse();
+    patrol.push([relic,...homeward.slice(1),...shelf.slice(0,-1).reverse(),...upper.slice(1).reverse()]);
+    labels.push(['Rear seam',[210,2],210,-61],['Dogleg',[205.4,42.5],207,69],['Relic',relic,253,-50]);
+    origins['Rear bend']=[205,42];
+  } else {
+    // The split boulder is the join between the original approach and the new gallery.
+    pockets.push([[170,-20],[198,-33],[221,-35],[242,-54],[269,-64],[291,-60],[323,-63],[348,-47],[361,-34],[386,-36],[409,-22],[412,0],[403,33],[386,43],[365,40],[345,55],[313,62],[284,57],[262,58],[244,51],[220,41],[198,43],[170,23]]);
+    solids.push([[192,-11],[201,-16],[207,-12],[210,9],[205,17],[195,18],[190,8]],
+      [[218,-37],[230,-42],[234,-17],[229,-6],[219,-7],[215,-18]]);
+    const turns = seed===4 ? 0 : Math.floor(rockRoll()*9)-4;
+    const galleryRocks=[[240+turns*.5,-11,8,10],[263,-40+shift,8,9],[287,-10+shift,9,10],[318,-36,9,9],
+      [329,-4+turns*.5,7,10],[262,26,8,8],[314+turns,31,9,9]];
+    for(const rock of galleryRocks)galleries.push(boulder(...rock));
+    slots.push({box:box(272,-57,34,13,3),name:1});
+    pits.push(box(273,10,16,12,2),box(293,27,9,13,1.5));
+    solids.push([[345,-50],[366,-46],[367,-15],[362,-5],[353,-3],[347,-10]],
+      [[346,57],[347,24],[352,18],[358,17],[365,22],[366,50]],
+      [[384,-9],[391,-12],[398,-6],[397,17],[392,22],[384,18]]);
+    // Three separate rooms, a single front throat and a directed drop into the homeward lane.
+    pockets.push(box(401,-5,49,18,3),box(430,-10,29,28,5),box(436,-34,16,31,2),
+      box(429,-50,30,30,6),box(453,-4,27,16,3),box(468,-12,31,32,7),
+      box(436,12,16,32,3),box(429,29,30,28,5),box(425,43,18,37,3),
+      box(370,63,73,17,4),box(370,25,18,50,4));
+    main=[merge,[182,-14],[198,-23],[208,-22],[212,-2],[222,7],[242,8],[253,3],[258,-12],
+      [276,-28],[298,-27],[315,-17],[330,-23],[340,-20],[342,-3],[346,5],[357,8],[374,5],
+      [378,-14],[390,-22],[401,-15],threshold,hub,relic];
+    other=[merge,[187,25],[208,30],[227,18],[242,28],[254,43],[284,45],[310,49],[331,38],
+      [335,23],[346,5],[357,8],[374,5],[380,27],[397,29],[404,17],threshold];
+    const through=[[242,8],[242,28]];
+    const inner=[[242,8],[262,6],[277,4],[298,7],[314,11],[325,15],[335,23]];
+    routes.push(through,inner,[[298,7],[305,-10],[298,-27]]);
+    digs.push({name:'Outer shelf',path:[[69,-14],[68,-53],[81,-72],[129,-72],[151,-56],[153,-17]],
+      plugs:[[68,-43],[93,-72],[152,-39]]},
+      {name:'Rescue gallery',path:[[242,28],[230,47],[230,75],[260,84],[278,77],[324,77],[331,38]],
+        plugs:[[230,55],[266,81],[327,62]]});
+    const rejoin=[380,27];
+    drop=[ledge,[434,51],[434,71],[379,71],rejoin];
+    homeward=[relic,...(relic===ledge?[]:[hub,ledge]),...drop.slice(1),...other.slice(0,other.findIndex(p=>p[0]===380)).reverse()];
+    patrol.push([...main.slice(0,-2).reverse(),...second.slice(1,-1).reverse()]);
+    patrol.push(other);
+    activeLoot.push([[252,11],[266,-17],[302,-34]][Math.floor(lootRoll()*3)],
+      [[288,31],[309,42],[340,25]][Math.floor(lootRoll()*3)]);
+    if(annex){
+      // These two doorways join the hall before the last bend. No link to the burrow shell.
+      pockets.push(box(240,-86,17,51,3),box(234,-103,113,32,8),box(326,-87,17,58,4));
+      slots.push({box:box(275,-99,34,13,3),name:2});
+      const detour=[[258,-12],[251,-27],[248,-44],[248,-69],[258,-88],[270,-89],
+        [279,-79],[308,-79],[320,-89],[332,-85],[335,-66],[335,-42],[330,-23]];
+      routes.push(detour);
+      patrol.push(detour);
+      activeLoot.push([262,-94]);
+      origins['Side room']=[292,-79];
+      labels.push([themes[theme][2],[293,-93],285,-111]);
+    }
+    labels.push(['Offset ridge',[200,1],annex?186:200,-70],[themes[theme][1],[287,-51],annex?219:280,annex?-91:-82],
+      ['Crossing',[283,19],286,103],['Last bend',[390,2],381,-65],
+      ['Burrows',hub,480,-70],['High exit',[410,71],408,97],['Side dig',[242,79],218,98],
+      ['Shelf dig',[91,-72],72,-95]);
+    tags.push([[374,5],'Rejoin'],[threshold,'Front'],[[288,77],'Cage']);
+    origins['Pillar hall']=[315,-17];
+    origins['Last bend']=[374,5];
+    origins['Return ledge']=[379,71];
+  }
+  return {seed,full,annex,forkTest,mirrored:seed%2===1,pockets,solids,galleries,slots,trench,pits,home,fork,merge,split,
+    hub,ledge,rooms,relic,common,second,main,other,homeward,drop,digs,origins,patrol,
+    routes,loot:activeLoot,labels,tags};
+}
+
+// Keep geometric projections independent of the renderer and the chosen scene art.
+const scale=5;
+const mask=document.createElement('canvas');
+mask.width=570*scale;
+mask.height=240*scale;
+const brush=mask.getContext('2d',{willReadFrequently:true});
+let plan, pixels, bounds;
+function polygon(c,points,fill,stroke,width=1) {
+  c.beginPath();
+  for(const [x,y] of points)c.lineTo(x,y);
+  c.closePath();
+  if(fill){c.fillStyle=fill;c.fill()}
+  if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.stroke()}
+}
+function path(c,points,color,width,dashes=[]) {
+  if(points.length<2)return;
+  c.beginPath();
+  for (const p of points)c.lineTo(...p);
+  c.lineWidth=width;
+  c.strokeStyle=color;
+  c.setLineDash(dashes);
+  c.stroke();
+  c.setLineDash([]);
+}
+function buildMask(p) {
+  brush.setTransform(scale,0,0,scale,46*scale,120*scale);
+  brush.lineJoin='round';
+  brush.lineCap='round';
+  brush.fillStyle='#000';
+  brush.fillRect(-46,-120,570,240);
+  if(state.mined)for(const site of p.digs)path(brush,site.path,'#fff',10.5);
+  for(const piece of p.pockets)polygon(brush,piece,'#fff');
+  for(const piece of [...p.solids,...p.galleries,...p.slots.map(s=>s.box)])polygon(brush,piece,'#000');
+  for(const hazard of [p.trench,...p.pits])polygon(brush,hazard,'#f00');
+  if(!p.full && !state.mined)polygon(brush,box(201,-7,16,17),'#000');
+  pixels=brush.getImageData(0,0,mask.width,mask.height).data;
+}
+function available(x,y,vision=false) {
+  const col=Math.floor((46+x)*scale);
+  const row=Math.floor((120+y)*scale);
+  if(col<0 || col>=mask.width || row<0 || row>=mask.height)return false;
+  return pixels[(row*mask.width+col)*4+(vision?0:1)]>127;
+}
+function fan([x,y]) {
+  const outline=[];
+  for(let n=0;n<1080;n++) {
+    const angle=n*Math.PI/540;
+    const dx=Math.cos(angle),dy=Math.sin(angle);
+    let d=0;
+    while(d<570 && available(x+dx*d,y+dy*d,true))d+=.4;
+    outline.push([x+dx*d,y+dy*d]);
+  }
+  return outline;
+}
+function lineClear(a,b) {
+  const distance=Math.hypot(a[0]-b[0],a[1]-b[1]);
+  for(let i=0;i<distance;i+=.3){
+    if(!available(a[0]+(b[0]-a[0])*i/distance,a[1]+(b[1]-a[1])*i/distance,true))return false;
+  }
+  return true;
+}
+function forwardView([x,y]){
+  let length=0;
+  while(available(x+length,y,true))length+=.2;
+  return Math.round(length);
+}
+function dot([x,y],r,fill,stroke,weight=.55){
+  ctx.beginPath();
+  ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fillStyle=fill;
+  ctx.fill();
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=weight;ctx.stroke()}
+}
+function note(str,x,y,size=14,color=ink.text,weight=600,align='center',halo=true) {
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(1/bounds.zoom,(plan.mirrored?-1:1)/bounds.zoom);
+  ctx.font=weight+' '+size+'px "Segoe UI", sans-serif';
+  ctx.textAlign=align;
+  ctx.textBaseline='middle';
+  if (halo){
+    ctx.lineWidth=4;
+    ctx.strokeStyle=ink.ground;
+    ctx.strokeText(str,0,0);
+  }
+  ctx.fillStyle=color;
+  ctx.fillText(str,0,0);
+  ctx.restore();
+}
+function arrow(points,color,where=.63) {
+  const segments=points.slice(1).map(([x,y],i)=>Math.hypot(x-points[i][0],y-points[i][1]));
+  let d=segments.reduce((sum,length)=>sum+length,0)*where;
+  let index=0;
+  while(index<segments.length-1 && d>segments[index])d-=segments[index++];
+  const [x,y]=points[index],[x2,y2]=points[index+1];
+  const angle=Math.atan2(y2-y,x2-x);
+  ctx.save();
+  ctx.translate(x+d*Math.cos(angle),y+d*Math.sin(angle));
+  ctx.rotate(angle);
+  const s=1/bounds.zoom;
+  polygon(ctx,[[6*s,0],[-4*s,-5*s],[-2*s,0],[-4*s,5*s]],color,ink.ground,.9*s);
+  ctx.restore();
+}
+function trace(points,color,dashes=[],direction=true,weight=3) {
+  if(points.length<2)return;
+  const s=1/bounds.zoom;
+  path(ctx,points,'#0e1b23bc',(weight+2.5)*s);
+  path(ctx,points,color,weight*s,dashes.map(d=>d*s));
+  if(direction)arrow(points,color);
+}
+function facet(points,i) {
+  polygon(ctx,points,ink.rock,'#7891a0',.62);
+  const center=points.reduce(([a,b],[x,y])=>[a+x/points.length,b+y/points.length],[0,0]);
+  for(let j=0;j<points.length;j++) {
+    polygon(ctx,[points[j],points[(j+1)%points.length],center],
+      ['#243440','#1c2b36','#111c25','#263540','#182630'][(i+j)%5]);
+  }
+}
+function stripe(shape,color) {
+  polygon(ctx,shape,'#352d2d',color,.65);
+  ctx.save();
+  ctx.clip();
+  const xs=shape.map(p=>p[0]),ys=shape.map(p=>p[1]);
+  const ymin=Math.min(...ys),ymax=Math.max(...ys);
+  for(let x=Math.min(...xs)-ymax+ymin;x<Math.max(...xs);x+=3){
+    path(ctx,[[x,ymin],[x+ymax-ymin,ymax]],color+'75',.54);
+  }
+  ctx.restore();
+}
+function drawSlot(slot) {
+  const theme=state.theme;
+  const x=slot.box[0][0]-(slot.name===0?2:3);
+  const y=slot.box[0][1];
+  const width=slot.name===0?26:34;
+  const height=slot.name===0?11:13;
+  if(theme==='cave'){
+    facet(slot.box,1);
+    path(ctx,[[x+2,y+height-3],[x+width*.55,y+height-5],[x+width-2,y+height-3]],'#95abb8',.7);
+  }else if(theme==='market'){
+    polygon(ctx,slot.box,'#84544a','#ffbf9d',.65);
+    const count=slot.name===0?2:4;
+    for(let i=0;i<count;i++){
+      const step=(width-4)/count;
+      const a=x+2+i*step;
+      polygon(ctx,box(a,y+2,step-1.5,height-4,.6),'#ebd6ac');
+      path(ctx,[[a+1.5,y+3],[a+step-3,y+3]],'#aa5143',1.1);
+      if(slot.name===1)polygon(ctx,box(a+1,y+height-5,2,2),'#583a32');
+    }
+  }else{
+    polygon(ctx,slot.box,'#302f24','#dfb877',.65);
+    path(ctx,[[x+2,y+3],[x+width-2,y+3],[x+width-2,y+height-2]],'#ffa362',1.7);
+    for(let i=0;i<3;i++){
+      const a=x+width*(i+.5)/3;
+      dot([a,y+height*.56],height*.25,'#60452c','#ffca7e');
+      dot([a,y+height*.56],1,'#ffd38d');
+    }
+  }
+}
+function marker([x,y],color,r=4.8) {
+  const unit=1/bounds.zoom;
+  dot([x,y],(r+2.2)*unit,ink.ground);
+  dot([x,y],r*unit,color);
+}
+function drawCave(p) {
+  const unit=1/bounds.zoom;
+  ctx.save();
+  for(const w of [9,5,1.7]){
+    for(const poly of p.pockets)polygon(ctx,poly,ink.ground,w===9?'#19262f':w===5?'#20303c':ink.outline,w);
+  }
+  for(const poly of p.pockets)polygon(ctx,poly,ink.floor);
+  if(p.full){
+    for(const site of p.digs){
+      path(ctx,site.path,'#594c39',11.5);
+      path(ctx,site.path,state.mined?'#415962':'#26272a',10.5);
+    }
+  }
+  for(const [i,shape] of [...p.solids,...p.galleries].entries())facet(shape,i);
+  for(const site of p.slots)drawSlot(site);
+  stripe(p.trench,'#ffbd8c');
+  for(const pit of p.pits){
+    polygon(ctx,pit,'#080e15',ink.pit,.8);
+    path(ctx,[pit[0],pit[1],pit[2]],'#ffb4a7',1);
+  }
+  for(const site of p.digs){
+    path(ctx,site.path,ink.dig,1.9*unit,state.mined?[]:[5*unit,5*unit]);
+    for(const [x,y] of site.plugs) {
+      if(!state.mined){
+        polygon(ctx,box(x-2.2,y-2.2,4.4,4.4,.5),'#44372c',ink.dig,.85);
+      }else dot([x,y],1.5,'#27414b',ink.dig);
+    }
+  }
+  if(p.full){
+    for(let x=411;x<=414;x+=3)path(ctx,[[x,65],[x,78]],'#927a54',.95);
+    path(ctx,p.drop,ink.drop,2.4*unit,[5*unit,4*unit]);
+    arrow(p.drop,ink.drop,.43);
+    for(const a of p.rooms)if(a!==p.relic)dot(a,2,ink.rock,ink.muted,.55);
+  }
+  ctx.restore();
+}
+function drawRoutes(p){
+  const {view,mined}=state;
+  const alternate=ink.alternate;
+  if(view==='out'||view==='back'){
+    trace(p.second,alternate,[6,4],false,2);
+    trace(p.other,alternate,[6,4],false,2);
+    for(const path of p.routes)trace(path,alternate,[5,4],false,1.9);
+    if(view==='out'){
+      trace(p.common,ink.route);
+      trace(p.main,ink.route);
+      if(p.full)arrow(p.main,ink.route,.29);
+    }else{
+      trace(p.common,alternate,[6,4],false,2);
+      trace(p.main,alternate,[6,4],false,2);
+      trace(p.homeward,ink.drop);
+      if(p.full)arrow(p.homeward,ink.drop,.2);
+      trace([...p.second].reverse().concat([p.home]),ink.drop);
+    }
+  }
+  if(view==='digger'){
+    for(const route of p.patrol)trace(route,ink.predator,[8,4]);
+    if(mined)for(const site of p.digs)trace(site.path,ink.crawl,[2,5],true,3.2);
+  }
+  if(view==='sight'){
+    const eye=state.eye??p.origins[state.origin];
+    const visible=lineClear(eye,p.home);
+    polygon(ctx,fan(eye),'#97e4ff4f','#9defffaa',.42);
+    path(ctx,[eye,p.home],ink.light,1.45/bounds.zoom,[1.5,2.6]);
+    const span=forwardView(eye);
+    const stop=[eye[0]+span,eye[1]];
+    path(ctx,[eye,stop],ink.light,2.3/bounds.zoom);
+    path(ctx,[[stop[0],stop[1]-2],[stop[0],stop[1]+2]],ink.light,2.3/bounds.zoom);
+    marker(eye,ink.light,6.2);
+    note('You',eye[0],eye[1]-7,14,ink.light);
+    el('sight-hint').textContent='View to the right ≈ '+span+' studs · '+(visible?'Excavator visible.':'Excavator hidden.')+' Tap the floor to move. Dots point home.';
+  }
+}
+function paint() {
+  const p=plan, full=p.full;
+  const width=full?566:324, height=full?238:180;
+  const zoom=1200/width;
+  bounds={width,height,zoom};
+  canvas.width=2400;
+  canvas.height=Math.round(height*zoom*2);
+  ctx.fillStyle=ink.ground;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.scale(zoom*2,zoom*2);
+  ctx.translate(45,height/2);
+  if(p.mirrored)ctx.scale(1,-1);
+  ctx.lineCap='round';
+  ctx.lineJoin='round';
+  for(let x=-40;x<width-45;x+=10)for(let y=-110;y<=110;y+=10)dot([x,y],.66/zoom,'#32404c');
+  drawCave(p);
+  drawRoutes(p);
+  const muted=ink.muted, unit=1/zoom;
+  if(state.loot){
+    for(const [x,y] of p.loot){
+      const r=4.7*unit;
+      polygon(ctx,[[x-r,y],[x,y-r],[x+r,y],[x,y+r]],'#3d3833',ink.loot,1.6*unit);
+    }
+  }
+  const annotations=[
+    ['Excavator',p.home,1,full?-51:-40],
+    [p.forkTest?'Split ridge':'Open fork',p.forkTest?[55,1]:p.fork,49,full?54:51],
+    [themes[state.theme][0],[111,-40],full?141:112,full?-95:-66],
+    ['Collapse',[105,38],95,full?86:79],
+    ['Shallow pit',[135,52],147,full?86:79],
+    ['Rejoin',p.merge,full?177:169,full?57:-54],
+    ...p.labels
+  ];
+  for(const [str,anchor,x,y] of annotations){
+    const side=y>anchor[1]?1:-1;
+    path(ctx,[anchor,[x,y-side*5]],'#8ca9b8aa',unit);
+    dot(anchor,1.85*unit,muted);
+    const color=str.includes('dig')||str.includes('seam')?ink.dig:str==='High exit'?ink.drop:str==='Crossing'||str==='Shallow pit'?ink.pit:ink.text;
+    note(str,x,y,15,color);
+  }
+  if(full){
+    for(const [pos,str] of p.tags){
+      marker(pos,muted,3.3);
+      note(str,pos[0],pos[1]+(str==='Cage'?10:-9),12.5,ink.text);
+    }
+    note('Relic',p.relic[0]+(p.relic[0]===482?0:17),p.relic[1]+(p.relic[0]===482?-9:0),15,ink.drop);
+  }
+  marker(p.home,ink.route,6);
+  marker(p.merge,ink.text,4);
+  marker(p.relic,ink.drop,6);
+  if(p.forkTest && state.view!=='sight')marker(p.split,ink.text,3.8);
+  const side=p.mirrored?-1:1;
+  const barY=(height/2-12)*side;
+  path(ctx,[[-28,barY],[-8,barY]],ink.muted,1.5*unit);
+  for(const x of [-28,-8])path(ctx,[[x,barY-1.4],[x,barY+1.4]],ink.muted,1.5*unit);
+  note('20 studs',-18,barY-6*side,12,muted,500);
+  note('Schematic   /   '+(p.mirrored?'Mirrored':'Standard orientation'),width-54,barY,12,muted,500,'right');
+}
+
+function explain(){
+  const p=plan;
+  const full=p.full;
+  const view=state.view;
+  el('map-id').textContent='Seed '+state.seed+' · '+({original:'Reference',fork:'Fork study',full:'Concept 01'})[state.plan];
+  const variant=state.seed===4?'Saved seed 4 sketch':'Seed 4 anchors with prototype mirroring and rock variation';
+  const captions={
+    original:variant+' · The shelf and collapse lanes meet before a single dogleg to the relic.',
+    fork:'One change · A freestanding ridge cuts the line from the ramp. Check both sides before choosing a lane.',
+    full:p.annex?'Side room · Enter the '+themes[state.theme][2].toLowerCase()+' from either end of the hall. The Digger can follow this proposed detour.':
+      'Extended route · Cross the hall, enter the burrows from the front and use the high exit on the way home.'
+  };
+  const tips={
+    out:captions[state.plan],
+    back:full?'Carry the relic to the high ledge. Drop into the side passage and take the collapse lane home.':'Carry the relic back around the bend and take the collapse lane home. The original sketch ends at the relic chamber.',
+    digger:'Proposed chase · The standing Digger stays outside the staging pocket. '+(state.mined?'Dotted lines mark crawl routes to test.':'Open digs to inspect potential crawl routes.'),
+    sight:'Flat sightlines · The blue area shows every visible direction from one spot. Tall rock blocks the view. Floor holes stay visible.',
+    floor:'Inspect the floor without route lines. '+(full?'Two dark openings have wide walkable bypasses. ':'')+'The striped pocket has a climb out.'
+  };
+  el('caption').textContent=tips[view];
+  canvas.setAttribute('aria-label','Obsidian Caves seed '+state.seed+'. '+captions[state.plan]+' '+(state.mined?'All seams open.':'All seams sealed.')+' '+(view==='out'?'':tips[view]));
+  el('context').hidden=view!=='sight';
+  canvas.classList.toggle('probe',view==='sight');
+  const legend=[];
+  if(view==='out'||view==='back'){
+    legend.push([view==='out'?'Player':'Relic return',view==='out'?ink.route:ink.drop,''],['Other paths',ink.alternate,'dash']);
+  }
+  if(view==='digger'){
+    legend.push(['Standing Digger',ink.predator,'dash']);
+    if(state.mined)legend.push(['Crawl test',ink.crawl,'dash']);
+  }
+  if(view==='sight')legend.push(['Visible area',ink.light,'patch'],['Forward distance',ink.light,'']);
+  legend.push([state.mined?'Mined passage':'Sealed dig',ink.dig,state.mined?'':'dash']);
+  if(full)legend.push(['One-way drop',ink.drop,'dash'],['Open shaft',ink.pit,'patch']);
+  if(state.loot)legend.push(['◇  Loose salvage',ink.loot,'none']);
+  el('legend').replaceChildren(...legend.map(([title,color,style])=>{
+    const item=document.createElement('span');
+    if(style!=='none'){
+      const swatch=document.createElement('i');
+      swatch.style.setProperty('--key',color);
+      swatch.className=style;
+      item.append(swatch);
+    }
+    item.append(title);
+    return item;
+  }));
+  const slotText=themes[state.theme].slice(0,full?2:1).join(' and ');
+  el('annex').disabled=!full;
+  el('annex').checked=p.annex;
+  el('choice').textContent=p.annex?'Cross the hall quickly or step into the '+themes[state.theme][2].toLowerCase()+' for salvage and a second way around a patrol. Both doors stay open.':
+    full?'Take the open shelf or pass the collapse. In the hall, weave between the shafts or use the wider edge. Both lead to the same front entrance.':
+    p.forkTest?'Go left or right at the ridge, then cut across behind it if the other side looks safer. Both lanes still meet at the split boulder.':
+    'Run to the fork and choose the shelf or the collapse. The shallow pocket beside the collapse has a way out.';
+  el('change').textContent=(p.annex?'Two openings add a loop on the far wall of the hall. Removing this room leaves the relic and return routes intact. ':
+    full?'The dogleg becomes a second loop with two optional outer digs and a three-room finale. ':
+    p.forkTest?'Only the entrance ridge changes. The rear seam still shortens the dogleg. ':'The rear seam cuts through the bend. The original has one relic chamber. ')+
+    'Fixed scenery here includes the '+slotText.toLowerCase()+'.';
+  el('tests').textContent=p.annex?'Check both doorways with a teammate and a pursuing Digger. Can you spot the second exit before committing? Compare with the room off and both digs sealed.':
+    full?'Test both turns with the relic, run a Digger chase around each shaft, and check both mined passages. Try reaching the high exit from outside with maximum jump.':
+    'Check the approach at player height, two players rounding the same corner, Digger clearance at the collapse and the mined shortcut from both ends.';
+  for(const button of document.querySelectorAll('[data-plan]'))button.setAttribute('aria-pressed',String(button.dataset.plan===state.plan));
+  for(const button of document.querySelectorAll('[data-view]'))button.setAttribute('aria-pressed',String(button.dataset.view===state.view));
+}
+function syncOrigin(){
+  const options=Object.keys(plan.origins).map(name=>new Option(name==='Fork'?'Fork approach':name,name));
+  if(state.eye){
+    const custom=new Option('Custom point','custom');
+    custom.disabled=true;
+    options.push(custom);
+  }
+  el('origin').replaceChildren(...options);
+  el('origin').value=state.eye?'custom':state.origin;
+}
+function update(){
+  plan=cavePlan(state.seed,state.plan);
+  buildMask(plan);
+  if(!Object.hasOwn(plan.origins,state.origin))state.origin='Fork';
+  syncOrigin();
+  const backParams=new URLSearchParams({seed:state.seed});
+  if(params.has('run'))backParams.set('run',params.get('run'));
+  el('pump-link').href='radiation-forest-seed-planner.html?'+backParams;
+  el('seed').value=state.seed;
+  explain();
+  paint();
+}
+function selectSeed(seed){
+  state.seed=seed;
+  state.eye=null;
+  update();
+}
+el('seed-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  selectSeed(el('seed').valueAsNumber);
+});
+el('next').addEventListener('click',()=>{
+  if(!el('seed-form').reportValidity())return;
+  const current=el('seed').valueAsNumber;
+  selectSeed(current===4294967295?1:current+1);
+});
+for(const button of document.querySelectorAll('[data-plan]')){
+  button.onclick=()=>{state.plan=button.dataset.plan;state.eye=null;update()};
+}
+for(const button of document.querySelectorAll('[data-view]')){
+  button.onclick=()=>{state.view=button.dataset.view;explain();paint()};
+}
+el('theme').onchange=e=>{state.theme=e.target.value;update()};
+el('annex').onchange=e=>{state.annex=e.target.checked;state.eye=null;update()};
+el('mined').onchange=e=>{state.mined=e.target.checked;state.eye=null;update()};
+el('loot').onchange=e=>{state.loot=e.target.checked;explain();paint()};
+el('origin').onchange=e=>{state.origin=e.target.value;state.eye=null;syncOrigin();paint()};
+canvas.onclick=e=>{
+  if(state.view!=='sight')return;
+  const rect=canvas.getBoundingClientRect();
+  const x=(e.clientX-rect.left)/rect.width*bounds.width-45;
+  const y=((e.clientY-rect.top)/rect.height-.5)*bounds.height*(plan.mirrored?-1:1);
+  if(!available(x,y))return;
+  state.eye=[x,y];
+  syncOrigin();
+  paint();
+};
+update();
+</script>
+</body>
+</html>

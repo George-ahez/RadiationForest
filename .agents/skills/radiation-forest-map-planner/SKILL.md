@@ -15,6 +15,8 @@ Read the repo's `AGENTS.md` and [underground map guide](../../../docs/undergroun
 
 For Pump Works, open the [RF7 builder](../../../docs/previews/radiation-forest-seed-planner.html) and read its [seed guide](../../../docs/seed-planner.md). Generate one replay and compare Casual and Horror on that layout. The proposed ranges are Casual 1–3 and Horror 4–6. Use the existing Scout through Expert rules for RF7 layout generation and show any documented route overlays as proposals. Check the latest project evidence before assigning any mode-specific patrol, terrain, reward, or unlock behavior. Report missing rules explicitly.
 
+For Obsidian Caves and new cave-based themes, use the [seed 4 design brief and diagrams](../../../docs/obsidian-cave-brief.md) and the [Obsidian planner](../../../docs/previews/obsidian-caves.html). Compare the bare cave and one change on the same seed. Use a common viewpoint and scale for screenshots. Show when a scene changes the route, and carry forward the capture settings so collaborators can reproduce the comparison.
+
 ## Check the decision
 
 - Follow connections from the excavator to the required rooms and back. Check that optional plugs can stay sealed, loop rejoins offer a choice, and hazards have a viable approach or bypass. Keep the early approach safe with a real choice and some straight stretches. Use denser loops and breathing rooms in the middle, with optional excavation on the early and middle outskirts.

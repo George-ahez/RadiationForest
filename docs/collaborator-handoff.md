@@ -22,6 +22,8 @@ Use the [map creation guide](map-creation-guide.md) for a new route, seed or sce
 
 For seeded map planning, start with the [RF7 seed planner guide](seed-planner.md) and open the local [Pump Works HTML preview](previews/radiation-forest-seed-planner.html). Use `RF7-4-1-Scout` for the same-seed Casual and Horror preview and `RF7-4-2-Scout` to replay another layout. The guide records the proposed six-tier direction and which rules are still open. A browser preview can be reviewed without opening Studio.
 
+For a new cave or themed scene, start with the [Obsidian Caves brief](obsidian-cave-brief.md) and [offline preview](previews/obsidian-caves.html). Seed 4 compares the original fork, the split ridge and the extended hall. The brief includes a prompt you can reuse and the checks to run in Studio.
+
 ```text
 I'm collaborating on Radiation Forest. Read AGENTS.md and docs/seed-planner.md.
 Use docs/previews/radiation-forest-seed-planner.html as the current RF7 builder.

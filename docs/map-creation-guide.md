@@ -2,6 +2,8 @@
 
 Start with a top-down preview. Use Switchback Excavation Maze (level 22) for route pacing and RF7 Abandoned Pump Works for reproducible seeds. The [underground map guide](underground-map-guide.md) has the measurements and scene catalog. The [map planner instructions](../.agents/skills/radiation-forest-map-planner/SKILL.md) and [RF7 seed planner](seed-planner.md) show how to reproduce and compare a layout.
 
+The [Obsidian Caves brief](obsidian-cave-brief.md) shows how to lay out a bare cave, break long sightlines with one rock formation and test a two-door themed scene on the same seed. Use its top-down diagrams and capture steps when documenting a new map.
+
 ## 1. Plan the route before placing scenery
 
 | Zone | Default plan |

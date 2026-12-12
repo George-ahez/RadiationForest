@@ -22,6 +22,7 @@
     header { margin-bottom: 22px; }
     header p { color: var(--muted); margin: .3em 0 0; }
     header .project { color: var(--green); font-weight: 650; }
+    header .project a { display:inline-block; margin-left:18px; color:var(--gold); text-underline-offset:4px; }
     h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.04; letter-spacing: -.055em; margin: .08em 0; }
     h2 { font-size: 1.08rem; line-height: 1.3; margin: 0; }
     h3 { font-size: .96rem; margin: 13px 0 0; }
@@ -90,7 +91,7 @@
 <body>
 <main>
   <header>
-    <p class="project">Radiation Forest</p>
+    <p class="project">Radiation Forest <a id="cave-link" href="obsidian-caves.html">Obsidian Caves planner ↗</a></p>
     <h1>Expedition seed planner</h1>
     <p>Generate an Abandoned Pump Works layout from the crew’s experience on this map, recent runs, and a repeatable seed.</p>
   </header>
@@ -862,6 +863,7 @@
     const plan = generatePlan(field('seed').valueAsNumber, field('run').valueAsNumber, tier, mode,
       field('front-bays').value, field('middle-mode').value, field('truck-pattern').value, field('burrow-width').value);
     displayedPlan = plan;
+    field('cave-link').href = 'obsidian-caves.html?seed=' + field('seed').valueAsNumber + '&run=' + field('run').valueAsNumber;
     const capNote = tiers[cap] + ' automatic cap from ' + clears + (clears === 1 ? ' relic extraction here.' : ' relic extractions here.');
     let reason = start !== previous ? ' Difficulty was brought within the map’s cap.' : ' Your current tier holds.';
     if (change === 1) reason = automatic === start ? ' You’re at the automatic cap.' : ' Three relic extractions raise the next map one tier.';

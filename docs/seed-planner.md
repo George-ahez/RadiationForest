@@ -2,6 +2,12 @@
 
 Open [the Abandoned Pump Works planner](previews/radiation-forest-seed-planner.html) by downloading the HTML or opening the local file from a clone. The RF7 preview runs in a browser with JavaScript enabled. It draws the cave layout, buried facility remnants, optional excavation, and animal rescue cages. Switch between **Casual** and **Horror** on the same replay.
 
+## Try the Obsidian Caves study
+
+Open the [Obsidian Caves planner](previews/obsidian-caves.html) or use the link above the Pump Works map. Both HTML files run offline. Keep them together for the links between them. Obsidian uses the base seed only. Its **Next seed** increments that number. Pump Works keeps its existing run and tier rules.
+
+Start on seed 4. In **Sightlines**, select **Fork approach** and switch between **Original** and **Fork test**. Then choose **Full concept** and **Outbound**. Switch **Scene dressing** with **Side room** off to compare footprints. Turn the room on to test one new loop. The [reusable cave brief](obsidian-cave-brief.md) covers the design, evidence and Studio checks.
+
 ## Reproduce the Scout baseline
 
 Set **Relic extractions on this map** to `0`, **Current automatic tier** to **Scout**, and **Recent results** to **No qualifying streak**. Leave **Expert challenge** off. Set **Base seed** to `4` and **Run number** to `1`. Use **Base layout** for asset variation, **Seed decides** for dig bays, staggered sections and truck routes, and **Default for tier** for burrow width. Click **Apply settings**. Use **Next seed** to advance the run number while keeping base seed `4`.
