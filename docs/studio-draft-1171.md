@@ -4,6 +4,8 @@
 
 ## Buried Supermarket Preview
 
+> **Later floor revision** — Draft 1173 replaced the floor sample listed below with `CheckoutShallowBedrock` and `FaintRockGrain`. For new work, see the [level 25 Studio views and settings](visual-style-guide.md#buried-supermarket-preview). The rest of this section describes draft 1171.
+
 Open **Tunnels → Beta → Buried Supermarket Preview** (level 25). This small, monster-free style test uses sample props to evaluate the cave and supermarket art. The entrance opens to a checkout bay with two counters, a double-lid ice chest, and hanging linear lights. A straight lane and a rock bypass rejoin beyond the checkout. Return to the excavator and select **Finish Preview**.
 
 The Beta uses a faceted wall and ceiling shell, muted broad floor faces, and a chipped ivory tile edge. Floor details sit over a solid walking surface. The earlier playtest checked walking clearance and visibility of the coin and pickle jar. The existing supermarket maps retain their own treatments.

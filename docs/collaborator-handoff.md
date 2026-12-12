@@ -39,7 +39,8 @@ and docs/underground-map-guide.md in this repo. Connect to Roblox Studio and con
 the open Radiation Forest place is 128517635229608 in Edit mode. Inspect the live
 Studio scripts and assets relevant to the task before editing, since the repo
 contains selected backups. Use Switchback Excavation Maze (level 22) as the
-underground design reference. Preserve existing maps when building a new variant.
+gameplay reference. Use Buried Supermarket Preview (level 25) and the Studio
+views in docs/visual-style-guide.md as the art reference. Preserve existing maps when building a new variant.
 Playtest the result in Studio at player height and report what was verified and the
 saved place version. Publish only if I explicitly ask.
 
@@ -50,6 +51,8 @@ For an in-flight task, add the last saved draft version, the exact thing another
 
 ## Baseline for underground map work
 
-Use **Switchback Excavation Maze, level 22** as the design reference. Keep the excavator pocket protected, retain multiple routes with rejoin points, keep excavation on the early and middle outskirts, and preserve the three-room burrow finale with its high return exit. The map guide has reference dimensions, seed examples and the scene catalog.
+Use [Buried Supermarket Preview, level 25](visual-style-guide.md#buried-supermarket-preview) for art. The player-height screenshots show the warm checkout and the cooler rock bypass. Use the shallow folds introduced in draft 1173. Both browser planners default to **Level 25 finish**. Toggle it to compare the earlier schematic on the same layout.
+
+Use **Switchback Excavation Maze, level 22** as the gameplay reference. Keep the excavator pocket protected, retain multiple routes with rejoin points, keep excavation on the early and middle outskirts, and preserve the three-room burrow finale with its high return exit. The map guide has reference dimensions, seed examples and the scene catalog.
 
 Studio draft **1148** introduced the charcoal cave floor, hanging fluorescent fixtures, damaged ivory tile inserts, loot chests, and breakable coin crate. The [draft 1171 handoff](studio-draft-1171.md) covers the Buried Supermarket Preview and lobby fast travel. Check the current Studio version before starting work.

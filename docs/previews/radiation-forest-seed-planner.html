@@ -86,6 +86,13 @@
       dl { grid-template-columns: 1fr; gap: 2px; }
       dd { margin-bottom: 6px; }
     }
+      .finish-row { display:flex; flex-wrap:wrap; gap:6px 20px; align-items:center; margin-top:8px }
+    .finish-notes { font-size:.88rem; padding:10px 16px; border-top:1px solid #415058; color:#cbd5db; background:#162126 }
+    .finish-notes summary { cursor:pointer; font-weight:600; color:#f2dfb9 }
+    .finish-notes p { margin:8px 0 0; line-height:1.48; max-width:92ch }
+    .finish-notes a { color:#a9e6db; text-decoration:underline }
+    .finish-notes .samples { display:inline-flex; gap:4px; margin-right:8px; vertical-align:middle }
+    .finish-notes i { width:16px; height:16px; border:1px solid #ffffff40; border-radius:4px }
   </style>
 </head>
 <body>
@@ -202,13 +209,23 @@
         <div id="mode-panel" role="tabpanel" aria-labelledby="casual-tab">
           <p class="mode-description" id="mode-description"></p>
         </div>
-        <label class="check-label" for="show-secrets"><input id="show-secrets" type="checkbox" checked>Show secret dig sites</label>
+        <div class="finish-row">
+          <label class="check-label" for="show-secrets"><input id="show-secrets" type="checkbox" checked>Show secret dig sites</label>
+          <label class="check-label" title="Switch off to compare the original schematic"><input id="level25" type="checkbox" checked>Level 25 finish</label>
+        </div>
       </div>
+      <details class="finish-notes">
+      <summary>Build notes · Buried Supermarket Preview</summary>
+      <p><span class="samples" aria-hidden="true"><i style="background:#36383c"></i><i style="background:#696c71"></i><i style="background:#cfbe9d"></i><i style="background:#8e2e26"></i><i style="background:#51708d"></i></span>Level 25 sets the finish. Use chunky Roblox shapes, broad broken rock planes and clean mid-poly props. Put fine detail on one landmark and nearby pickups.</p>
+      <p id="scene-note"></p>
+      <p>Keep TunnelFloorStyle level under continuous shallow folds. Use faint rock grain at 12% opacity and 14 studs per repeat. Keep shafts clear. Check the tile edge, pickups and bypass at player height under slim hanging lights before grading darkness.</p>
+      <p>The finish switch only restyles the drawing. Keep the same seed and routes for comparison. <a href="https://github.com/George-ahez/RadiationForest/blob/main/docs/visual-style-guide.md#buried-supermarket-preview" target="_blank" rel="noopener">Studio views and material settings ↗</a></p>
+    </details>
       <div class="map" tabindex="0" aria-label="Abandoned Pump Works map. Scroll horizontally if needed.">
         <canvas id="map" aria-label="Abandoned Pump Works cave routes, buried facility remnants, excavation sites, and animal rescue cage" aria-describedby="mode-description route-summary run-rules mode-check" width="2300" height="1000" role="img"></canvas>
       </div>
       <ul class="legend" aria-label="Map legend">
-        <li><span class="swatch" style="--swatch:#94ac98"></span>Hallway</li>
+        <li><span class="swatch" id="lane-key"></span>Hallway</li>
         <li><span class="swatch" style="--swatch:#b8ec9b"></span>Clear route</li>
         <li><span class="swatch dashed" style="--swatch:#efb783"></span>Mineable route</li>
         <li id="secret-key"><span class="swatch dashed" style="--swatch:#d6b7f0"></span>Secret dig link</li>
@@ -218,7 +235,7 @@
         <li id="hazard-key"><span class="swatch threat"></span>Hazard marker</li>
         <li id="patrol-key" hidden><span class="swatch dashed" style="--swatch:#ffa38e"></span>Proposed standing patrol</li>
         <li id="crawl-key" hidden><span class="swatch dashed" style="--swatch:#ffa38e"></span>Proposed crawl after mining</li>
-        <li><span class="swatch rock" style="background:#6c5941"></span>Buried facility remnant</li>
+        <li><span class="swatch rock" id="remnant-key"></span>Buried facility remnant</li>
         <li><span class="swatch rock" style="background:#514b34"></span>Animal rescue cage</li>
       </ul>
     </section>
@@ -578,13 +595,21 @@
   };
   const modeIds = Object.keys(modeDescriptions);
   const horrorStudyReplay = 'RF7-4-1-Scout';
-  const colors = {
+  const schematic = {
+    remnant: '#6c5941',
     background: '#18231d', grid: '#48574a', text: '#eff3e8', muted: '#a9b7a7',
     border: '#101914', floor: '#93ab98', clear: '#b8ec9b', seam: '#efb783',
     escape: '#f2e297', danger: '#f2c587', dangerBg: '#453425',
     excavation: '#352a21', bay: '#56412c', bayEdge: '#c59c6c', secret: '#d6b7f0',
     patrol: '#ffa38e'
   };
+
+  // Keep route ink light enough to read against the charcoal floor in a top-down study.
+  const bedrock = {
+    ...schematic, background:'#24272d', grid:'#484e57', excavation:'#36383c',
+    border:'#12161b', floor:'#a8b1ba', muted:'#c4c9d1', remnant:'#51708d'
+  };
+  let colors = schematic;
 
   function line(points, color, width, dash = []) {
     context.beginPath();
@@ -653,7 +678,7 @@
     const gridRight = grid.x + grid.columns * grid.w;
     context.fillStyle = colors.excavation;
     context.fillRect(grid.x, grid.y, 2 * grid.w + 15, 4.4 * grid.h);
-    context.fillStyle = '#2b2a20';
+    context.fillStyle = colors === bedrock ? '#373533' : '#2b2a20';
     context.fillRect(grid.x + 8 * grid.w, grid.y, 2 * grid.w, grid.rows * grid.h);
     for (let col = 0; col <= grid.columns; col++) {
       const x = grid.x + col * grid.w;
@@ -675,6 +700,11 @@
 
   function drawMap(plan, showSecrets, showHorrorStudy) {
     context.setTransform(canvas.width / world.width, 0, 0, canvas.height / world.height, 0, 0);
+    colors = field('level25').checked ? bedrock : schematic;
+    field('lane-key').style.setProperty('--swatch', colors.floor);
+    field('remnant-key').style.background = colors.remnant;
+    field('scene-note').textContent = 'Pump Works · ' + plan.facilityRemnants.map(site => site.name).join(' / ') +
+      '. Break a pipe or foundation at the rock edge. Keep the pump visible from both approaches. Use muted steel, one warm task light and a cooler rock bypass.';
     drawGrid();
     drawFacilityRemnants(plan.facilityRemnants);
     const hallways = [
@@ -706,7 +736,19 @@
     arrow(plan.escape, colors.escape);
 
     for (const screen of plan.rockScreens) {
-      roomBox(screen, 18, 13, '#4d4740', '#c6b99b');
+      if (colors === bedrock) {
+        const {x,y} = screen;
+        context.beginPath();
+        context.moveTo(x-10,y+3);
+        for (const [dx,dy] of [[-6,-6],[6,-7],[10,1],[5,6],[-6,6]]) context.lineTo(x+dx,y+dy);
+        context.closePath();
+        context.fillStyle = '#36383c';
+        context.fill();
+        context.strokeStyle = '#c6b99b';
+        context.lineWidth = 1.5;
+        context.setLineDash([]);
+        context.stroke();
+      } else roomBox(screen, 18, 13, '#4d4740', '#c6b99b');
       line([[screen.x - 6, screen.y + 3], [screen.x - 2, screen.y - 3]], '#c6b99b', 1);
       line([[screen.x + 1, screen.y + 3], [screen.x + 6, screen.y - 3]], '#c6b99b', 1);
     }
@@ -765,8 +807,16 @@
       context.moveTo(...points[0]);
       for (const point of points.slice(1)) context.lineTo(...point);
       context.closePath();
-      context.fillStyle = '#6c5941';
+      context.fillStyle = colors.remnant;
       context.fill();
+      if (colors === bedrock) {
+        context.save();
+        context.clip();
+        // The pipe disappears into a broken foundation under a short strip light.
+        line([[x-35,y+side*3],[x-14,y+side*3],[x-7,y-side*9]], '#ce985b', 4);
+        line([[x+10,y-side*3],[x+29,y-side*3]], '#fff1d1', 2.8);
+        context.restore();
+      }
       line([[x-35,y+side*7],[x+37,y+side*7],[x+37,y-side*8]], '#a18d6f', 2);
     }
   }
@@ -934,6 +984,7 @@
     refresh();
   });
   field('show-secrets').addEventListener('change', showDigSites);
+  field('level25').addEventListener('change', showDigSites);
 
   const replaySettings = new URLSearchParams(window.location.search);
   for (const id of ['seed', 'run']) {
